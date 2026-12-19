@@ -8,5 +8,8 @@
             </span>
         @endif
         <span>{{ $item->title }}</span>
+        @if($promoted ?? false)
+            <span class="rounded-full bg-sand px-1.5 py-0.5 font-ui text-[9px] font-bold uppercase tracking-wider text-brand-900">Ad</span>
+        @endif
     </a>
 </article>

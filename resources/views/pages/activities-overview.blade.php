@@ -126,8 +126,9 @@
 
             <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @forelse($activities as $activity)
-                    @include('partials.cards.activity', ['item' => $activity])
+                    @include('partials.cards.activity', ['item' => $activity, 'promoted' => in_array($activity->id, $promotedIds ?? [], true)])
                     @if($loop->iteration === 3)
+                        <x-banner placement="in_feed" class="my-2 sm:col-span-2 lg:col-span-3" />
                         <x-ad placement="in_feed" class="my-2 sm:col-span-2 lg:col-span-3" />
                     @endif
                 @empty
@@ -195,6 +196,7 @@
                             <a href="/complete-guide-phuket/" class="inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 px-5 py-2.5 font-card text-sm font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50">Complete Phuket guide</a>
                         </div>
                     </div>
+                    <x-banner placement="sidebar" class="mb-5" />
                     <x-ad placement="sidebar" />
                 </aside>
             </div>

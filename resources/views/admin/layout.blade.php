@@ -57,6 +57,9 @@
                             <i class="fa-solid {{ $typeIcons[$type] ?? 'fa-file' }} w-4 text-center text-xs" aria-hidden="true"></i> {{ $label }}
                         </a>
                     @endforeach
+                    <a href="{{ route('admin.monthly-guide.edit') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.monthly-guide.') ? $navActive : $navIdle }}">
+                        <i class="fa-solid fa-calendar-days w-4 text-center text-xs" aria-hidden="true"></i> Monthly guide
+                    </a>
                     <a href="{{ route('admin.hotels.import') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.hotels.') ? $navActive : $navIdle }}">
                         <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-xs" aria-hidden="true"></i> Hotel prompt import
                     </a>
@@ -78,10 +81,19 @@
             </div>
 
             <div>
+                <p class="mb-2 px-3 font-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-300">Advertise</p>
+                <div class="space-y-1">
+                    <a href="{{ route('admin.advertise.orders.index') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.advertise.orders.') ? $navActive : $navIdle }}"><i class="fa-solid fa-receipt w-4 text-center text-xs" aria-hidden="true"></i> Ad orders</a>
+                    <a href="{{ route('admin.advertise.banners.index') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.advertise.banners.') ? $navActive : $navIdle }}"><i class="fa-solid fa-rectangle-ad w-4 text-center text-xs" aria-hidden="true"></i> Banners</a>
+                    <a href="{{ route('admin.advertise.products.index') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.advertise.products.') ? $navActive : $navIdle }}"><i class="fa-solid fa-tags w-4 text-center text-xs" aria-hidden="true"></i> Products &amp; pricing</a>
+                </div>
+            </div>
+
+            <div>
                 <p class="mb-2 px-3 font-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-300">Site</p>
                 <div class="space-y-1">
                     <a href="{{ route('admin.settings.edit') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.settings.') ? $navActive : $navIdle }}"><i class="fa-solid fa-gear w-4 text-center text-xs" aria-hidden="true"></i> Site settings</a>
-                    <a href="{{ route('admin.users.index') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.users.') ? $navActive : $navIdle }}"><i class="fa-solid fa-user-shield w-4 text-center text-xs" aria-hidden="true"></i> Admin accounts</a>
+                    <a href="{{ route('admin.users.index') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.users.') ? $navActive : $navIdle }}"><i class="fa-solid fa-user-pen w-4 text-center text-xs" aria-hidden="true"></i> Users &amp; authors</a>
                     <a href="{{ route('admin.profile.edit') }}" class="{{ $navBase }} {{ str_starts_with($routeName, 'admin.profile.') ? $navActive : $navIdle }}"><i class="fa-solid fa-id-card w-4 text-center text-xs" aria-hidden="true"></i> My profile</a>
                 </div>
             </div>

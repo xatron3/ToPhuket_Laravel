@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Content;
 use App\Models\Term;
+use App\Models\User;
 use App\Support\Site;
+use Carbon\Carbon;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
@@ -27,6 +29,13 @@ class SitemapController extends Controller
                 'lastmod' => $latest ? date('c', strtotime($latest)) : null,
             ];
         }
+
+        $latestAuthor = User::query()->authors()->max('updated_at');
+
+        $sections[] = [
+            'loc' => Site::url('/authors-sitemap.xml'),
+            'lastmod' => $latestAuthor ? date('c', strtotime($latestAuthor)) : null,
+        ];
 
         foreach ($this->taxonomies() as $taxonomy) {
             $latest = DB::table('terms')->where('taxonomy', $taxonomy)->max('updated_at');
@@ -65,6 +74,29 @@ class SitemapController extends Controller
                 $urls[] = [
                     'loc' => $item->absoluteUrl(),
                     'lastmod' => ($item->modified_at ?? $item->published_at)?->toAtomString(),
+                ];
+            }
+        } elseif ($name === 'authors') {
+            $authors = User::query()
+                ->authors()
+                ->whereNotNull('slug')
+                ->where('slug', '!=', '')
+                ->orderBy('name')
+                ->get();
+
+            $latestAuthorUpdated = $authors->max('updated_at');
+
+            $urls[] = [
+                'loc' => Site::url('/authors/'),
+                'lastmod' => $latestAuthorUpdated ? Carbon::parse($latestAuthorUpdated)->toAtomString() : null,
+            ];
+
+            foreach ($authors as $author) {
+                $latest = $author->publishedContents()->max('modified_at') ?? $author->publishedContents()->max('published_at');
+
+                $urls[] = [
+                    'loc' => $author->profileUrl(),
+                    'lastmod' => $latest ? Carbon::parse($latest)->toAtomString() : $author->updated_at?->toAtomString(),
                 ];
             }
         } elseif (in_array($name, $this->taxonomies(), true)) {

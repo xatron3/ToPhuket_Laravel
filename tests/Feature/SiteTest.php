@@ -30,22 +30,22 @@ class SiteTest extends TestCase
 
     public function test_content_is_seeded(): void
     {
-        $this->assertSame(277, Content::query()->count());
-        $this->assertSame(2400, ContentMeta::query()->count());
-        $this->assertSame(434, Media::query()->count());
-        $this->assertSame(91, Term::query()->count());
-        $this->assertSame(1108, Faq::query()->count());
+        $this->assertSame(285, Content::query()->count());
+        $this->assertSame(2629, ContentMeta::query()->count());
+        $this->assertSame(500, Media::query()->count());
+        $this->assertSame(100, Term::query()->count());
+        $this->assertSame(1191, Faq::query()->count());
         $this->assertSame(175, Redirect::query()->count());
 
         $published = Content::query()->published()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type')->all();
 
         $this->assertSame(21, (int) $published['page']);
-        $this->assertSame(59, (int) $published['post']);
+        $this->assertSame(62, (int) $published['post']);
         $this->assertSame(33, (int) $published['beach']);
         $this->assertSame(42, (int) $published['activity']);
         $this->assertSame(14, (int) $published['city']);
         $this->assertSame(14, (int) $published['club']);
-        $this->assertSame(24, (int) $published['hotel']);
+        $this->assertSame(29, (int) $published['hotel']);
         $this->assertSame(70, (int) $published['restaurant']);
 
         foreach (['post_meta', 'settings', 'elementor_templates', 'acf_fields'] as $legacyTable) {
@@ -93,6 +93,7 @@ class SiteTest extends TestCase
         $response->assertSee('/phuket-weather-guide-april/', false);
         $response->assertSee('/songkran-phuket-water-festival-guide/', false);
         $response->assertSee('/phuket-weather-guide-december/', false);
+        $response->assertSee('/christmas-and-new-year-in-phuket/', false);
     }
 
     public function test_primary_navigation_renders_code_defined_mega_menu_with_curated_guides(): void
@@ -155,6 +156,59 @@ class SiteTest extends TestCase
         $response->assertSee('"@type":"Article"', false);
         $response->assertSee('"@type":"FAQPage"', false);
         $response->assertSee('"@type":"BreadcrumbList"', false);
+    }
+
+    public function test_new_adult_and_couple_guides_render_with_seo_and_faq_schema(): void
+    {
+        $this->getPage('/phuket-activities-for-adults/')
+            ->assertOk()
+            ->assertSee('Phuket Activities for Adults: 25 Fun Things to Do (2026) - ToPhuket', false)
+            ->assertSee('/best-clubs-on-bangla-road-patong/', false)
+            ->assertSee('What are the best activities in Phuket for adults?', false)
+            ->assertSee('"@type":"FAQPage"', false);
+
+        $this->getPage('/phuket-for-couples/')
+            ->assertOk()
+            ->assertSee('Phuket for Couples: Romantic Beaches, Dinners', false)
+            ->assertSee('/promthep-cape-viewpoint/', false)
+            ->assertSee('Is Phuket a good destination for couples?', false)
+            ->assertSee('"@type":"FAQPage"', false);
+    }
+
+    public function test_expanded_guides_render_and_old_alcohol_post_is_consolidated(): void
+    {
+        $this->getPage('/best-rooftop-bars-phuket/')
+            ->assertOk()
+            ->assertSee('Best Rooftop Bars &amp; Restaurants in Phuket', false)
+            ->assertSee('Halo Rooftop Bar', false)
+            ->assertSee('Sizzle Rooftop Restaurant', false)
+            ->assertSee('The Kata Rocks Clubhouse', false)
+            ->assertSee('"@type":"FAQPage"', false);
+
+        $this->getPage('/phuket-weather-guide-june/')
+            ->assertOk()
+            ->assertSee('Is June a Good Time to Visit Phuket?', false)
+            ->assertSee('What to Pack for Phuket in June', false)
+            ->assertSee('/phuket-weather-guide-may/', false)
+            ->assertSee('"@type":"FAQPage"', false);
+
+        $this->getPage('/family-friendly-things-to-do-in-karon-beach-phuket/')
+            ->assertOk()
+            ->assertSee('Things to Do in Karon Beach', false)
+            ->assertSee('Where to Stay in Karon Beach', false)
+            ->assertSee('Karon Viewpoint', false)
+            ->assertSee('"@type":"FAQPage"', false);
+
+        $this->getPage('/thailand-alcohol-rules-2025-afternoon-ban-lifted-in-december/')
+            ->assertOk()
+            ->assertSee('Thailand Alcohol Rules 2026', false)
+            ->assertSee('180-day', false)
+            ->assertSee('"@type":"FAQPage"', false);
+
+        $this->getPage('/thailand-new-alcohol-rules-2025/')
+            ->assertOk()
+            ->assertSee('rel="canonical" href="https://tophuket.com/thailand-alcohol-rules-2025-afternoon-ban-lifted-in-december/"', false)
+            ->assertSee('/thailand-alcohol-rules-2025-afternoon-ban-lifted-in-december/', false);
     }
 
     public function test_hotel_custom_fields_are_rendered(): void

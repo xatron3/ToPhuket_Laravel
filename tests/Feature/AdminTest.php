@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Models\Redirect;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\MonthlyGuide;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -325,6 +326,47 @@ class AdminTest extends TestCase
         Settings::apply();
         $this->assertSame('ToPhuket Test', config('site.name'));
         $this->assertSame('Test tagline', config('site.tagline'));
+    }
+
+    public function test_admin_can_manage_homepage_monthly_guide_highlights(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->get(route('admin.monthly-guide.edit'))
+            ->assertOk()
+            ->assertSee('Monthly guide')
+            ->assertSee('Highlights by month')
+            ->assertSee('Christmas and New Year in Phuket');
+
+        $slug = 'cannabis-in-phuket';
+
+        $this->put(route('admin.monthly-guide.update'), [
+            'highlights' => [
+                ['month' => '12', 'slug' => $slug, 'hint' => 'Festive test pick', 'icon' => 'fa-gift'],
+                ['month' => '', 'slug' => '', 'hint' => '', 'icon' => 'fa-star'],
+                ['month' => '5', 'slug' => 'not-a-real-post', 'hint' => 'Ignored', 'icon' => 'fa-star'],
+            ],
+        ])->assertRedirect(route('admin.monthly-guide.edit'));
+
+        $december = MonthlyGuide::forMonth(12);
+        $highlight = collect($december['highlights'])->first(
+            fn (array $item): bool => $item['article']->slug === $slug
+        );
+
+        $this->assertNotNull($highlight);
+        $this->assertSame('Festive test pick', $highlight['hint']);
+        $this->assertSame('fa-gift', $highlight['icon']);
+        $this->assertDatabaseHas('site_settings', ['key' => 'monthly_guide.highlights']);
+
+        $this->get(route('admin.monthly-guide.edit'))->assertOk()->assertSee('Festive test pick');
+
+        $this->put(route('admin.monthly-guide.update'), ['highlights' => []])
+            ->assertRedirect(route('admin.monthly-guide.edit'));
+
+        $this->assertDatabaseMissing('site_settings', ['key' => 'monthly_guide.highlights']);
+        $this->assertNull(collect(MonthlyGuide::forMonth(12)['highlights'])->first(
+            fn (array $item): bool => $item['article']->slug === $slug
+        ));
     }
 
     public function test_menus_are_not_managed_from_the_admin_area(): void

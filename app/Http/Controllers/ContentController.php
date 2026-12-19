@@ -14,6 +14,7 @@ use App\Services\MapService;
 use App\Services\SeoBuilder;
 use App\Support\Ads;
 use App\Support\Html;
+use App\Support\Promotions;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
@@ -84,6 +85,7 @@ class ContentController extends Controller
             'body' => $body,
             'seo' => $seo,
             'map' => $this->nearbyMap($content),
+            'promoted' => Promotions::isPromoted((int) $content->id),
         ];
 
         return match ($content->type) {
@@ -252,9 +254,18 @@ class ContentController extends Controller
             'vegetarian' => $all->filter(fn (Restaurant $restaurant) => $restaurant->metaString('vegetarian') === '1')->count(),
         ];
 
+        $promoted = Promotions::content('restaurant')
+            ->filter(fn (Restaurant $item): bool => $restaurants->contains('id', $item->id))
+            ->values();
+        $promotedIds = $promoted->pluck('id')->all();
+        $restaurants = $promoted
+            ->concat($restaurants->reject(fn (Restaurant $item): bool => in_array($item->id, $promotedIds, true)))
+            ->values();
+
         return [
             'guides' => $guides,
             'restaurants' => $restaurants,
+            'promotedIds' => $promotedIds,
             'allRestaurants' => $all,
             'cities' => $cities,
             'areas' => $areas,
@@ -328,10 +339,19 @@ class ContentController extends Controller
             'family' => $activities->filter(fn (Activity $activity) => $activity->metaString('activity_family_friendly') === '1')->count(),
         ];
 
+        $promoted = Promotions::content('activity')
+            ->filter(fn (Activity $item): bool => $filtered->contains('id', $item->id))
+            ->values();
+        $promotedIds = $promoted->pluck('id')->all();
+        $filtered = $promoted
+            ->concat($filtered->reject(fn (Activity $item): bool => in_array($item->id, $promotedIds, true)))
+            ->values();
+
         return [
             'featuredActivities' => $featuredActivities,
             'featuredPosts' => $featuredPosts,
             'activities' => $filtered,
+            'promotedIds' => $promotedIds,
             'allActivities' => $activities,
             'cities' => $cities,
             'areas' => $areas,
@@ -426,10 +446,19 @@ class ContentController extends Controller
             ->filter(fn ($label, $key) => $hotels->contains(fn (Hotel $hotel) => in_array($key, array_map('strval', $hotel->metaList('hotel_best_for')), true)))
             ->all();
 
+        $promoted = Promotions::content('hotel')
+            ->filter(fn (Hotel $item): bool => $filtered->contains('id', $item->id))
+            ->values();
+        $promotedIds = $promoted->pluck('id')->all();
+        $filtered = $promoted
+            ->concat($filtered->reject(fn (Hotel $item): bool => in_array($item->id, $promotedIds, true)))
+            ->values();
+
         return [
             'featuredHotels' => $featuredHotels,
             'featuredPosts' => $featuredPosts,
             'hotels' => $filtered,
+            'promotedIds' => $promotedIds,
             'allHotels' => $hotels,
             'cities' => $cities,
             'areas' => $areas,

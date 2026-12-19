@@ -65,6 +65,8 @@ return [
         'home' => '%%sitename%% %%page%% %%sep%% %%sitedesc%%',
         'search' => 'You searched for %%searchphrase%% %%page%% %%sep%% %%sitename%%',
         '404' => 'Page not found %%sep%% %%sitename%%',
+        'author' => '%%name%%, %%job_title%% %%sep%% %%sitename%%',
+        'authors' => 'Our Writers %%sep%% %%sitename%%',
     ],
 
     /*
@@ -219,6 +221,8 @@ return [
             ['label' => 'Privacy Policy', 'url' => '/privacy-policy/'],
             ['label' => 'Contact', 'url' => '/contact/'],
             ['label' => 'About', 'url' => '/about/'],
+            ['label' => 'Our Writers', 'url' => '/authors/'],
+            ['label' => 'Advertise', 'url' => '/advertise/'],
         ],
     ],
 

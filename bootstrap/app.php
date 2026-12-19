@@ -29,6 +29,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
         ]);
 
+        // Stripe signs webhook requests instead of sending a CSRF token.
+        $middleware->validateCsrfTokens(except: [
+            'advertise/stripe/webhook',
+        ]);
+
         // There is no public account area: guests are sent to the admin login
         // and signed-in admins land on the dashboard.
         $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));

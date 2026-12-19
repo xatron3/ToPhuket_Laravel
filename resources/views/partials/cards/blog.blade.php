@@ -13,6 +13,9 @@
             @endif
         </div>
         <div class="flex flex-1 flex-col p-5">
+            @if($promoted ?? false)
+                <div class="mb-2">@include('partials.cards.sponsored')</div>
+            @endif
             <h3 class="font-card text-lg font-semibold leading-snug text-brand-900 transition-colors group-hover:text-brand-600">{{ $item->title }}</h3>
             <div class="mt-auto flex items-center gap-2 pt-4 font-ui text-xs font-medium text-slate-500">
                 @if($item->published_at)

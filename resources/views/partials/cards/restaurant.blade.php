@@ -26,6 +26,9 @@
         </div>
 
         <div class="flex flex-1 flex-col p-5">
+            @if($promoted ?? false)
+                <div class="mb-2">@include('partials.cards.sponsored')</div>
+            @endif
             <p class="mb-1 flex items-center gap-1.5 font-ui text-[11px] font-semibold uppercase tracking-wider text-brand-600">
                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ $cityNames !== '' ? $cityNames : 'Phuket' }}
             </p>

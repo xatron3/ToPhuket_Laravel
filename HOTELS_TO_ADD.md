@@ -9,11 +9,11 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 ## Patong, Kalim, Tri Trang & Emerald Bay
 
 - [x] **1. Amari Phuket** — ★★★★ · Resort — Private cove at the south end of Patong with sea-view rooms and a spa. (added)
-- [ ] **2. Avista Hideaway Phuket Patong** — ★★★★ · Resort — Hillside pool resort above Patong with shuttle access to the beach.
-- [ ] **3. Beyond Patong** — ★★★★ · Hotel — Modern hotel a short walk from Patong Beach and Bangla Road.
-- [ ] **4. Burasari Phuket** — ★★★★ · Resort — Thai-style resort on the quieter edge of Patong Beach.
-- [ ] **5. Crest Resort & Pool Villas** — ★★★★★ · Resort — Hillside resort with pool villas overlooking Patong Bay.
-- [ ] **6. Diamond Cliff Resort & Spa** — ★★★★ · Resort — Large hillside resort at the northern end of Patong Beach.
+- [x] **2. Avista Hideaway Phuket Patong** — ★★★★★ · Resort — Hillside pool resort above Patong with shuttle access to the beach. (added)
+- [x] **3. Beyond Patong** — ★★★★ · Hotel — Modern hotel a short walk from Patong Beach and Bangla Road. (added)
+- [x] **4. Burasari Phuket** — ★★★★ · Resort — Thai-style resort on the quieter edge of Patong Beach. (added)
+- [x] **5. Crest Resort & Pool Villas** — ★★★★★ · Resort — Hillside resort with pool villas overlooking Patong Bay. (added)
+- [x] **6. Diamond Cliff Resort & Spa** — ★★★★★ · Resort — Large hillside resort at the northern end of Patong Beach. (added)
 - [ ] **7. DoubleTree by Hilton Phuket Banthai Resort** — ★★★★ · Resort — Beachfront resort directly on Patong Beach.
 - [ ] **8. Four Points by Sheraton Phuket Patong Beach Resort** — ★★★★ · Resort — Marriott beachfront resort on Patong Beach.
 - [ ] **9. Grand Mercure Phuket Patong** — ★★★★ · Hotel — Central Patong hotel with a rooftop pool.

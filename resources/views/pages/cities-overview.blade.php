@@ -318,6 +318,7 @@
                             <a href="/beaches/" class="inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 px-5 py-2.5 font-card text-sm font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50">Best beaches in Phuket</a>
                         </div>
                     </div>
+                    <x-banner placement="sidebar" class="mb-5" />
                     <x-ad placement="sidebar" />
                 </aside>
             </div>

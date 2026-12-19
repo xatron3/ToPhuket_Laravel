@@ -2,10 +2,16 @@
 
 namespace App\Services;
 
+use App\Models\AdOrder;
+use App\Models\AdProduct;
 use App\Models\Content;
 use App\Models\Term;
+use App\Models\User;
+use App\Support\Advertise;
 use App\Support\Html;
 use App\Support\Site;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
  * Builds SEO metadata (titles, descriptions, canonical, robots, Open Graph,
@@ -145,6 +151,119 @@ class SeoBuilder
         return $seo;
     }
 
+    /**
+     * Public author profile page (ProfilePage structured data with a Person
+     * mainEntity, as recommended by Google Search Central).
+     */
+    public static function author(User $author, ?CarbonInterface $lastModified = null): self
+    {
+        $seo = new self;
+        $seo->type = 'author';
+
+        $seo->title = $seo->template((string) config('site.titles.author', '%%name%% %%sep%% %%sitename%%'), [
+            'name' => $author->name,
+            'job_title' => $author->jobTitle() ?: 'Phuket Travel Writer',
+        ]);
+
+        $bio = Html::plainText($author->bio, 155);
+        $seo->description = $bio !== ''
+            ? $bio
+            : 'Phuket travel guides, local tips and destination advice by '.$author->name.' on '.Site::name().'.';
+
+        $seo->canonical = $author->profileUrl() ?? Site::url('/authors/');
+        $seo->robots = 'index, follow';
+        $seo->ogType = 'profile';
+        $seo->ogTitle = $seo->title;
+        $seo->ogDescription = $seo->description;
+        $seo->ogImage = $author->avatarAbsoluteUrl('large') ?? $seo->defaultImage();
+        $seo->breadcrumbs = [
+            ['label' => 'Home', 'url' => '/'],
+            ['label' => 'Our Writers', 'url' => '/authors/'],
+            ['label' => $author->name, 'url' => null],
+        ];
+
+        $modified = $lastModified ?? $author->updated_at;
+
+        $seo->schema = $seo->graph([
+            $seo->websiteNode(),
+            $seo->organizationNode(),
+            array_filter([
+                '@type' => 'ProfilePage',
+                '@id' => $seo->canonical.'#webpage',
+                'url' => $seo->canonical,
+                'name' => $seo->title,
+                'description' => $seo->description,
+                'isPartOf' => ['@id' => Site::url('/').'#website'],
+                'inLanguage' => 'en-US',
+                'dateCreated' => $author->created_at?->toIso8601String(),
+                'dateModified' => $modified?->toIso8601String(),
+                'mainEntity' => $seo->personNode($author),
+                'breadcrumb' => ['@id' => $seo->canonical.'#breadcrumb'],
+                'primaryImageOfPage' => $seo->ogImage
+                    ? ['@type' => 'ImageObject', 'url' => $seo->ogImage]
+                    : null,
+            ], static fn ($value) => $value !== null && $value !== []),
+            $seo->breadcrumbNode(),
+        ]);
+
+        return $seo;
+    }
+
+    /**
+     * Directory of public authors.
+     *
+     * @param  Collection<int, User>  $authors
+     */
+    public static function authors(Collection $authors): self
+    {
+        $seo = new self;
+        $seo->type = 'authors';
+        $seo->title = $seo->template((string) config('site.titles.authors', 'Our Writers %%sep%% %%sitename%%'));
+        $seo->description = 'Meet the writers, editors and local experts behind '.Site::name().' and read their Phuket travel guides.';
+        $seo->canonical = Site::url('/authors/');
+        $seo->robots = 'index, follow';
+        $seo->ogTitle = $seo->title;
+        $seo->ogDescription = $seo->description;
+        $seo->ogImage = $seo->defaultImage();
+        $seo->breadcrumbs = [
+            ['label' => 'Home', 'url' => '/'],
+            ['label' => 'Our Writers', 'url' => null],
+        ];
+
+        $items = [];
+
+        foreach ($authors->values() as $index => $author) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'url' => $author->profileUrl(),
+                'item' => $seo->personNode($author),
+            ];
+        }
+
+        $seo->schema = $seo->graph([
+            $seo->websiteNode(),
+            $seo->organizationNode(),
+            [
+                '@type' => 'CollectionPage',
+                '@id' => $seo->canonical.'#webpage',
+                'url' => $seo->canonical,
+                'name' => $seo->title,
+                'description' => $seo->description,
+                'isPartOf' => ['@id' => Site::url('/').'#website'],
+                'inLanguage' => 'en-US',
+                'mainEntity' => [
+                    '@type' => 'ItemList',
+                    'itemListElement' => $items,
+                ],
+                'breadcrumb' => ['@id' => $seo->canonical.'#breadcrumb'],
+            ],
+            $seo->breadcrumbNode(),
+        ]);
+
+        return $seo;
+    }
+
     public static function search(string $query): self
     {
         $seo = new self;
@@ -180,6 +299,160 @@ class SeoBuilder
         return $seo;
     }
 
+    /**
+     * Public /advertise/ landing page with the active product catalogue.
+     *
+     * @param  Collection<int, AdProduct>  $products
+     */
+    public static function advertiseIndex(Collection $products): self
+    {
+        $seo = new self;
+        $seo->type = 'advertise';
+        $seo->title = $seo->template('Advertise on %%sitename%% %%sep%% Reach Phuket Travellers');
+        $seo->description = 'Promote your hotel, restaurant, activity or business to travellers planning Phuket. Sponsored listings, guides, editorial backlinks and self-serve banner ads with secure Stripe checkout.';
+        $seo->canonical = Site::url('/advertise/');
+        $seo->robots = 'index, follow';
+        $seo->ogType = 'website';
+        $seo->ogTitle = $seo->title;
+        $seo->ogDescription = $seo->description;
+        $seo->ogImage = $seo->defaultImage();
+        $seo->breadcrumbs = [
+            ['label' => 'Home', 'url' => '/'],
+            ['label' => 'Advertise', 'url' => '/advertise/'],
+        ];
+
+        $items = $products->values()->map(fn (AdProduct $product, int $index): array => [
+            '@type' => 'ListItem',
+            'position' => $index + 1,
+            'name' => $product->name,
+            'url' => Site::url('/advertise/'.$product->slug.'/'),
+        ])->all();
+
+        $seo->schema = $seo->graph([
+            $seo->websiteNode(),
+            $seo->organizationNode(),
+            [
+                '@type' => 'CollectionPage',
+                '@id' => $seo->canonical.'#webpage',
+                'url' => $seo->canonical,
+                'name' => $seo->title,
+                'description' => $seo->description,
+                'isPartOf' => ['@id' => Site::url('/').'#website'],
+                'inLanguage' => 'en-US',
+                'breadcrumb' => ['@id' => $seo->canonical.'#breadcrumb'],
+            ],
+            array_filter([
+                '@type' => 'ItemList',
+                '@id' => $seo->canonical.'#products',
+                'name' => 'Advertising products',
+                'itemListElement' => $items,
+            ]),
+            $seo->breadcrumbNode(),
+        ]);
+
+        return $seo;
+    }
+
+    /**
+     * Public product sub-page (/advertise/{slug}/) with Service offer and
+     * FAQ structured data.
+     *
+     * @param  array<int, array{question: string, answer: string}>  $faqs
+     */
+    public static function advertiseProduct(AdProduct $product, array $faqs = []): self
+    {
+        $copy = Advertise::productCopy($product->key);
+        $seo = new self;
+        $seo->type = 'advertise_product';
+        $seo->title = (string) ($copy['meta_title'] ?: $product->name.' — Advertise on '.Site::name());
+        $description = (string) ($copy['meta_description'] ?: ($product->tagline ?: $product->description));
+        $seo->description = $description;
+        $seo->canonical = Site::url('/advertise/'.$product->slug.'/');
+        $seo->robots = 'index, follow';
+        $seo->ogType = 'website';
+        $seo->ogTitle = $seo->title;
+        $seo->ogDescription = $seo->description;
+        $seo->ogImage = $seo->defaultImage();
+        $seo->breadcrumbs = [
+            ['label' => 'Home', 'url' => '/'],
+            ['label' => 'Advertise', 'url' => '/advertise/'],
+            ['label' => $product->name, 'url' => null],
+        ];
+
+        $nodes = [
+            $seo->websiteNode(),
+            $seo->organizationNode(),
+            [
+                '@type' => 'WebPage',
+                '@id' => $seo->canonical.'#webpage',
+                'url' => $seo->canonical,
+                'name' => $seo->title,
+                'description' => $seo->description,
+                'isPartOf' => ['@id' => Site::url('/').'#website'],
+                'inLanguage' => 'en-US',
+                'breadcrumb' => ['@id' => $seo->canonical.'#breadcrumb'],
+            ],
+            [
+                '@type' => 'Service',
+                '@id' => $seo->canonical.'#service',
+                'name' => $product->name,
+                'description' => $product->description ?: $seo->description,
+                'serviceType' => 'Advertising',
+                'areaServed' => ['@type' => 'Place', 'name' => 'Phuket, Thailand'],
+                'provider' => ['@id' => Site::url('/').'#organization'],
+                'offers' => [
+                    '@type' => 'Offer',
+                    'url' => $seo->canonical,
+                    'priceCurrency' => strtoupper(Advertise::currency()),
+                    'price' => number_format($product->price_cents / 100, 2, '.', ''),
+                    'availability' => 'https://schema.org/InStock',
+                ],
+            ],
+            $seo->breadcrumbNode(),
+        ];
+
+        if ($faqs !== []) {
+            $nodes[] = [
+                '@type' => 'FAQPage',
+                '@id' => $seo->canonical.'#faq',
+                'mainEntity' => array_map(fn (array $faq): array => [
+                    '@type' => 'Question',
+                    'name' => (string) $faq['question'],
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => (string) $faq['answer'],
+                    ],
+                ], $faqs),
+            ];
+        }
+
+        $seo->schema = $seo->graph($nodes);
+
+        return $seo;
+    }
+
+    /**
+     * Private order status page (noindex).
+     */
+    public static function advertiseOrder(AdOrder $order): self
+    {
+        $seo = new self;
+        $seo->type = 'advertise_order';
+        $seo->title = 'Order '.$order->reference.' — Advertise on '.Site::name();
+        $seo->description = 'Status and details for advertising order '.$order->reference.'.';
+        $seo->canonical = Site::url('/advertise/order/'.$order->reference.'/');
+        $seo->robots = 'noindex, nofollow';
+        $seo->ogTitle = $seo->title;
+        $seo->ogDescription = $seo->description;
+        $seo->breadcrumbs = [
+            ['label' => 'Home', 'url' => '/'],
+            ['label' => 'Advertise', 'url' => '/advertise/'],
+            ['label' => 'Order '.$order->reference, 'url' => null],
+        ];
+
+        return $seo;
+    }
+
     /* ---------------------------------------------------------------------
      | Helpers
      | ------------------------------------------------------------------ */
@@ -197,6 +470,7 @@ class SeoBuilder
             '%%searchphrase%%' => (string) ($vars['searchphrase'] ?? ''),
             '%%focuskw%%' => (string) ($vars['focuskw'] ?? ''),
             '%%name%%' => (string) ($vars['name'] ?? ''),
+            '%%job_title%%' => (string) ($vars['job_title'] ?? ''),
         ];
 
         $title = strtr($template, $replace);
@@ -291,6 +565,10 @@ class SeoBuilder
             $webpage['primaryImageOfPage'] = ['@type' => 'ImageObject', 'url' => $this->ogImage];
         }
 
+        if ($content->author && $content->type !== 'post') {
+            $webpage['author'] = $this->personNode($content->author);
+        }
+
         if (count($this->breadcrumbs) > 1) {
             $webpage['breadcrumb'] = ['@id' => $url.'#breadcrumb'];
         }
@@ -302,7 +580,9 @@ class SeoBuilder
                 '@type' => 'Article',
                 '@id' => $url.'#article',
                 'isPartOf' => ['@id' => $url.'#webpage'],
-                'author' => ['@type' => 'Person', 'name' => $content->author->name ?? Site::name()],
+                'author' => $content->author
+                    ? $this->personNode($content->author)
+                    : ['@type' => 'Person', 'name' => Site::name()],
                 'publisher' => ['@id' => Site::url('/').'#organization'],
                 'headline' => (string) $content->title,
                 'datePublished' => $published,
@@ -384,6 +664,72 @@ class SeoBuilder
         if ($logo['url']) {
             $node['logo'] = ['@type' => 'ImageObject', 'url' => Site::url($logo['url'])];
         }
+
+        $sameAs = array_values(array_filter(array_map(
+            static fn (array $social): string => trim((string) ($social['url'] ?? '')),
+            Site::social()
+        )));
+
+        if ($sameAs !== []) {
+            $node['sameAs'] = $sameAs;
+        }
+
+        return $node;
+    }
+
+    /**
+     * schema.org Person node for an author. Public authors point at their
+     * profile page so search engines can connect articles to one person entity.
+     *
+     * @return array<string, mixed>
+     */
+    protected function personNode(User $author): array
+    {
+        $node = [
+            '@type' => 'Person',
+            'name' => $author->name,
+        ];
+
+        if ($author->hasPublicProfile()) {
+            $node['@id'] = $author->profileUrl().'#person';
+            $node['url'] = $author->profileUrl();
+        }
+
+        $image = $author->avatarAbsoluteUrl('large');
+
+        if ($image) {
+            $node['image'] = ['@type' => 'ImageObject', 'url' => $image];
+        }
+
+        $jobTitle = $author->jobTitle();
+
+        if ($jobTitle !== '') {
+            $node['jobTitle'] = $jobTitle;
+        }
+
+        $description = Html::plainText($author->bio, 300);
+
+        if ($description !== '') {
+            $node['description'] = $description;
+        }
+
+        if ($author->location) {
+            $node['homeLocation'] = ['@type' => 'Place', 'name' => $author->location];
+        }
+
+        $sameAs = $author->sameAs();
+
+        if ($sameAs !== []) {
+            $node['sameAs'] = $sameAs;
+        }
+
+        $expertise = $author->expertiseList();
+
+        if ($expertise !== []) {
+            $node['knowsAbout'] = $expertise;
+        }
+
+        $node['worksFor'] = ['@id' => Site::url('/').'#organization'];
 
         return $node;
     }

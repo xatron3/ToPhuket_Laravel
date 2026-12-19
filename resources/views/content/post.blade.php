@@ -13,16 +13,11 @@
                     </div>
                 @endif
                 <h1 class="mt-3 max-w-4xl font-display text-3xl font-bold leading-tight text-brand-900 sm:text-4xl lg:text-[2.75rem]">{{ $content->title }}</h1>
-                <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-ui text-[13px] text-slate-500">
-                    @if($content->author)
-                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-user text-brand-500" aria-hidden="true"></i>{{ $content->author->name }}</span>
-                    @endif
-                    @if($content->published_at)
-                        <span class="text-slate-300">·</span>
-                        <time class="inline-flex items-center gap-1.5" datetime="{{ $content->published_at->toIso8601String() }}"><i class="fa-regular fa-calendar text-brand-500" aria-hidden="true"></i>{{ $content->published_at->format('F j, Y') }}</time>
-                    @endif
-                    <span class="text-slate-300">·</span>
-                    <span class="inline-flex items-center gap-1.5"><i class="fa-regular fa-clock text-brand-500" aria-hidden="true"></i>{{ $content->readingTime() }} min read</span>
+                @if($promoted ?? false)
+                    <div class="mt-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1 font-ui text-[11px] font-bold uppercase tracking-wider text-brand-900"><i class="fa-solid fa-star text-[9px]" aria-hidden="true"></i> Sponsored</span></div>
+                @endif
+                <div class="mt-4">
+                    @include('partials.author-byline', ['author' => $content->author, 'content' => $content, 'showReadingTime' => true])
                 </div>
             </x-container>
         </header>
@@ -59,6 +54,8 @@
 
                     @include('partials.faqs', ['faqs' => $content->faqs])
 
+                    @include('partials.author-box', ['author' => $content->author])
+
                     @if($content->tagList()->isNotEmpty())
                         <footer class="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5">
                             <span class="font-ui text-xs font-semibold uppercase tracking-wider text-slate-500">Tags:</span>
@@ -94,6 +91,8 @@
                         <p class="mt-2 text-[15px] leading-relaxed text-slate-600">Itineraries, transport, where to stay and what to pack — all in one place.</p>
                         <a href="/complete-guide-phuket/" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 font-card text-sm font-medium text-white transition hover:bg-accent-dark">Open the guide</a>
                     </div>
+                    @include('partials.advertise-cta', ['variant' => 'card'])
+                    <x-banner placement="sidebar" class="mb-5" />
                     <x-ad placement="sidebar" />
                 </aside>
             </div>

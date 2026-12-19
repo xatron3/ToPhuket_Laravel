@@ -41,7 +41,7 @@
 
                 <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-ui text-xs font-medium text-white/80 sm:text-[13px]">
                     <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-sand" aria-hidden="true"></i>Updated {{ now()->format('F Y') }}</span>
-                    <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-compass text-sand" aria-hidden="true"></i>Curated by our Phuket team</span>
+                    <a href="/authors/" class="inline-flex items-center gap-1.5 transition hover:text-sand"><i class="fa-solid fa-compass text-sand" aria-hidden="true"></i>Curated by our Phuket team</a>
                 </div>
 
                 @if($heroCtaLabel !== '')
@@ -77,6 +77,15 @@
     </section>
 
     @include('partials.monthly-guide', ['monthlyGuides' => $monthlyGuides])
+
+    @php $inFeedBanner = \App\Support\Advertise::bannerForPlacement('in_feed'); @endphp
+    @if($inFeedBanner)
+        <section class="py-8" data-banner-region="in_feed">
+            <x-container>
+                <x-banner placement="in_feed" :banner="$inFeedBanner" />
+            </x-container>
+        </section>
+    @endif
 
     @if(! empty($map['markers']))
         <section id="explore-map" class="scroll-mt-32 bg-brand-50/60 py-14 sm:py-16">
@@ -159,7 +168,7 @@
                 </div>
                 <div class="flex flex-wrap gap-3">
                     @foreach($activities as $activity)
-                        @include('partials.cards.chip', ['item' => $activity])
+                        @include('partials.cards.chip', ['item' => $activity, 'promoted' => in_array($activity->id, $promotedIds ?? [], true)])
                     @endforeach
                 </div>
             </x-container>
@@ -175,7 +184,7 @@
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach($restaurants as $restaurant)
-                        @include('partials.cards.restaurant', ['item' => $restaurant])
+                        @include('partials.cards.restaurant', ['item' => $restaurant, 'promoted' => in_array($restaurant->id, $promotedIds ?? [], true)])
                         @if($loop->iteration === 3)
                             <x-ad placement="in_feed" class="my-2 sm:col-span-2 lg:col-span-3" />
                         @endif
@@ -194,7 +203,7 @@
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach($hotels as $hotel)
-                        @include('partials.cards.hotel', ['item' => $hotel])
+                        @include('partials.cards.hotel', ['item' => $hotel, 'promoted' => in_array($hotel->id, $promotedIds ?? [], true)])
                     @endforeach
                 </div>
             </x-container>
@@ -210,7 +219,7 @@
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach($guides as $guide)
-                        @include('partials.cards.blog', ['item' => $guide])
+                        @include('partials.cards.blog', ['item' => $guide, 'promoted' => in_array($guide->id, $promotedIds ?? [], true)])
                         @if($loop->iteration === 3)
                             <x-ad placement="in_feed" class="my-2 sm:col-span-2 lg:col-span-3" />
                         @endif
@@ -219,6 +228,12 @@
             </x-container>
         </section>
     @endif
+
+    <section class="py-12 sm:py-14">
+        <x-container>
+            @include('partials.advertise-cta', ['variant' => 'banner'])
+        </x-container>
+    </section>
 
     @php
         $ctaTitle = $page?->metaString('home_cta_title', 'Plan Your Phuket Adventure') ?? '';

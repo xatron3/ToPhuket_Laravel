@@ -20,9 +20,27 @@
     <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white" href="#main">Skip to content</a>
     @include('partials.header')
 
+    @php $headerBanner = \App\Support\Advertise::bannerForPlacement('header'); @endphp
+    @if($headerBanner)
+        <div class="border-b border-slate-200 bg-white py-4" data-banner-region="header">
+            <x-container>
+                <x-banner placement="header" :banner="$headerBanner" />
+            </x-container>
+        </div>
+    @endif
+
     <main id="main" class="site-main">
         @yield('content')
     </main>
+
+    @php $footerBanner = \App\Support\Advertise::bannerForPlacement('footer'); @endphp
+    @if($footerBanner)
+        <div class="border-t border-slate-200 bg-white py-6" data-banner-region="footer">
+            <x-container>
+                <x-banner placement="footer" :banner="$footerBanner" />
+            </x-container>
+        </div>
+    @endif
 
     @if(\App\Support\Ads::has('footer'))
         <div class="border-t border-slate-200 bg-white py-8">

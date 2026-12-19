@@ -13,9 +13,46 @@ use Illuminate\Support\Collection;
  * from the content database, so the mapping lives in code — like navigation —
  * while guide slugs are resolved to published articles at render time. Missing
  * or unpublished guides are simply left out.
+ *
+ * Extra highlights can be added from the admin panel (monthly-guide page) and
+ * are stored in the `monthly_guide.highlights` setting. They are merged with the
+ * code-defined highlights; a custom row for the same slug replaces the hint and
+ * icon of the built-in one instead of duplicating it.
  */
 class MonthlyGuide
 {
+    public const SETTING_KEY = 'monthly_guide.highlights';
+
+    /**
+     * Font Awesome solid icons offered in the admin panel for custom highlights.
+     *
+     * @var array<string, string>
+     */
+    public const ICONS = [
+        'fa-star' => 'Star',
+        'fa-gift' => 'Gift',
+        'fa-calendar-days' => 'Calendar',
+        'fa-droplet' => 'Water / Songkran',
+        'fa-cloud-showers-heavy' => 'Rain',
+        'fa-sun' => 'Sun',
+        'fa-umbrella-beach' => 'Beach',
+        'fa-fire' => 'Fire / festival',
+        'fa-music' => 'Music',
+        'fa-utensils' => 'Food',
+        'fa-martini-glass-citrus' => 'Nightlife',
+        'fa-bed' => 'Hotels',
+        'fa-camera' => 'Sightseeing',
+        'fa-plane' => 'Travel',
+        'fa-money-bill-wave' => 'Money',
+        'fa-fish' => 'Marine life',
+        'fa-person-swimming' => 'Swimming',
+        'fa-landmark' => 'Culture',
+        'fa-spa' => 'Spa / wellness',
+        'fa-shopping-bag' => 'Shopping',
+        'fa-ticket' => 'Events',
+        'fa-bullhorn' => 'News',
+    ];
+
     /**
      * Every month keyed by its calendar number, with resolved guide articles.
      *
@@ -38,7 +75,8 @@ class MonthlyGuide
     public static function all(): array
     {
         $definitions = self::definitions();
-        $articles = self::articles($definitions);
+        $customHighlights = self::customHighlights();
+        $articles = self::articles($definitions, $customHighlights);
         $currentMonth = (int) now()->month;
 
         $months = [];
@@ -46,18 +84,39 @@ class MonthlyGuide
         foreach ($definitions as $number => $definition) {
             $weatherGuide = $articles->get($definition['weather_slug']);
 
+            /* Keyed by slug so a custom row can refine a built-in highlight. */
             $highlights = [];
 
             foreach ($definition['highlights'] as $highlight) {
                 $article = $articles->get($highlight['slug']);
 
                 if ($article) {
-                    $highlights[] = [
+                    $highlights[$highlight['slug']] = [
                         'article' => $article,
                         'hint' => $highlight['hint'],
                         'icon' => $highlight['icon'],
                     ];
                 }
+            }
+
+            foreach ($customHighlights as $custom) {
+                if ($custom['month'] !== $number) {
+                    continue;
+                }
+
+                $article = $articles->get($custom['slug']);
+
+                if (! $article) {
+                    continue;
+                }
+
+                $existing = $highlights[$custom['slug']] ?? null;
+
+                $highlights[$custom['slug']] = [
+                    'article' => $article,
+                    'hint' => $custom['hint'] !== '' ? $custom['hint'] : ($existing['hint'] ?? ''),
+                    'icon' => $custom['icon'] !== '' ? $custom['icon'] : ($existing['icon'] ?? 'fa-star'),
+                ];
             }
 
             $months[$number] = [
@@ -73,7 +132,7 @@ class MonthlyGuide
                 'rainy_days' => $definition['rainy_days'],
                 'is_current' => $number === $currentMonth,
                 'weather_guide' => $weatherGuide instanceof Article ? $weatherGuide : null,
-                'highlights' => $highlights,
+                'highlights' => array_values($highlights),
             ];
         }
 
@@ -105,18 +164,56 @@ class MonthlyGuide
     }
 
     /**
-     * Published articles referenced by the month definitions, keyed by slug.
+     * Admin-defined highlights stored in the settings table, normalised and
+     * filtered to valid months and slugs.
+     *
+     * @return array<int, array{month: int, slug: string, hint: string, icon: string}>
+     */
+    private static function customHighlights(): array
+    {
+        $rows = [];
+
+        foreach (Settings::array(self::SETTING_KEY, []) as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $month = (int) ($row['month'] ?? 0);
+            $slug = trim((string) ($row['slug'] ?? ''));
+
+            if ($month < 1 || $month > 12 || $slug === '') {
+                continue;
+            }
+
+            $icon = (string) ($row['icon'] ?? '');
+
+            $rows[] = [
+                'month' => $month,
+                'slug' => $slug,
+                'hint' => trim((string) ($row['hint'] ?? '')),
+                'icon' => array_key_exists($icon, self::ICONS) ? $icon : '',
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Published articles referenced by the month definitions and custom
+     * highlights, keyed by slug.
      *
      * @param  array<int, array<string, mixed>>  $definitions
+     * @param  array<int, array{month: int, slug: string, hint: string, icon: string}>  $customHighlights
      * @return Collection<string, Article>
      */
-    private static function articles(array $definitions): Collection
+    private static function articles(array $definitions, array $customHighlights): Collection
     {
         $slugs = collect($definitions)
             ->flatMap(fn (array $definition): array => array_merge(
                 [$definition['weather_slug']],
                 array_column($definition['highlights'], 'slug'),
             ))
+            ->merge(array_column($customHighlights, 'slug'))
             ->unique()
             ->values()
             ->all();
@@ -328,6 +425,7 @@ class MonthlyGuide
                 'rainy_days' => 9,
                 'weather_slug' => 'phuket-weather-guide-december',
                 'highlights' => [
+                    self::highlight('christmas-and-new-year-in-phuket', 'fa-gift', 'Events, fireworks and festive travel tips'),
                     self::highlight('best-time-to-visit-phuket', 'fa-calendar-days', 'Why the dry season is the best time to visit'),
                 ],
             ],

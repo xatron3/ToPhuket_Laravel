@@ -4,7 +4,10 @@
 ])
 
 @php
-    $hasAd = \App\Support\Ads::has($placement);
+    // Direct-sold banner campaigns take priority over AdSense in the same slot.
+    $directSold = in_array($placement, ['header', 'sidebar', 'in_feed', 'footer'], true)
+        && \App\Support\Advertise::bannerForPlacement($placement) !== null;
+    $hasAd = ! $directSold && \App\Support\Ads::has($placement);
     $reserve = in_array($placement, ['in_article', 'article_end', 'in_feed', 'footer'], true)
         ? 'min-h-[90px] sm:min-h-[120px]'
         : '';

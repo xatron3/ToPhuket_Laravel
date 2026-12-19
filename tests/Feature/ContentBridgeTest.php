@@ -47,8 +47,8 @@ class ContentBridgeTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('site.name', 'ToPhuket')
-            ->assertJsonPath('totals.items', 277)
-            ->assertJsonPath('totals.matched', 277)
+            ->assertJsonPath('totals.items', 285)
+            ->assertJsonPath('totals.matched', 285)
             ->assertJsonStructure([
                 'site' => ['name', 'tagline', 'url', 'homePageId', 'urlBases', 'typeLabels'],
                 'generatedAt',
@@ -96,7 +96,7 @@ class ContentBridgeTest extends TestCase
     {
         $posts = $this->withToken(self::TOKEN)->getJson('/api/bridge/inventory?type=post');
 
-        $posts->assertOk()->assertJsonPath('totals.matched', 59);
+        $posts->assertOk()->assertJsonPath('totals.matched', 62);
         $this->assertTrue(collect($posts->json('items'))->every(
             fn (array $item) => $item['type'] === 'post'
         ));
@@ -104,7 +104,7 @@ class ContentBridgeTest extends TestCase
         $this->withToken(self::TOKEN)
             ->getJson('/api/bridge/inventory?type=post,beach')
             ->assertOk()
-            ->assertJsonPath('totals.matched', 92);
+            ->assertJsonPath('totals.matched', 95);
 
         $this->withToken(self::TOKEN)
             ->getJson('/api/bridge/inventory?status=draft')
@@ -115,7 +115,7 @@ class ContentBridgeTest extends TestCase
         $this->withToken(self::TOKEN)
             ->getJson('/api/bridge/inventory?status=all')
             ->assertOk()
-            ->assertJsonPath('totals.matched', 277);
+            ->assertJsonPath('totals.matched', 285);
 
         $this->withToken(self::TOKEN)
             ->getJson('/api/bridge/inventory?type=nope')

@@ -18,6 +18,7 @@ class AdsInjectionTest extends TestCase
         Settings::set('adsense.enabled', '1');
         Settings::set('adsense.client', 'ca-pub-1234567890123456');
         Settings::set('adsense.slots.in_article', '1111111111');
+        Settings::set('adsense.slots.sidebar', null);
     }
 
     protected function tearDown(): void

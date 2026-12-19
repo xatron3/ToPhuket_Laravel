@@ -53,6 +53,12 @@ class MonthlyGuideTest extends TestCase
         $this->assertNotContains('phuket-rainy-season-guide-what-to-expect-things-to-do', $this->highlightSlugs(4));
     }
 
+    public function test_christmas_and_new_year_guide_is_highlighted_in_december(): void
+    {
+        $this->assertContains('christmas-and-new-year-in-phuket', $this->highlightSlugs(12));
+        $this->assertNotContains('christmas-and-new-year-in-phuket', $this->highlightSlugs(11));
+    }
+
     public function test_best_time_to_visit_guide_is_highlighted_in_the_dry_season(): void
     {
         foreach ([1, 2, 11, 12] as $month) {

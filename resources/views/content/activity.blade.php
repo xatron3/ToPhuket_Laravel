@@ -28,8 +28,16 @@
                 @include('partials.breadcrumbs', ['items' => $seo->breadcrumbs, 'tone' => 'dark'])
                 <p class="mt-5 font-ui text-xs font-semibold uppercase tracking-[0.18em] text-sand">Things to Do in Phuket</p>
                 <h1 class="mt-2 max-w-4xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">{{ $content->title }}</h1>
+                @if($promoted ?? false)
+                    <div class="mt-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1 font-ui text-[11px] font-bold uppercase tracking-wider text-brand-900"><i class="fa-solid fa-star text-[9px]" aria-hidden="true"></i> Sponsored</span></div>
+                @endif
                 @if($content->excerpt)
                     <p class="mt-4 max-w-3xl text-lg leading-relaxed text-brand-50/90">{{ \App\Support\Html::plainText($content->excerpt, 0) }}</p>
+                @endif
+                @if($content->author)
+                    <div class="mt-4">
+                        @include('partials.author-byline', ['author' => $content->author, 'content' => $content, 'tone' => 'dark'])
+                    </div>
                 @endif
                 <div class="mt-5 flex flex-wrap items-center gap-2">
                     @foreach($cities as $city)
@@ -84,6 +92,8 @@
                     @endif
 
                     @include('partials.faqs', ['faqs' => $content->faqs])
+
+                    @include('partials.author-box', ['author' => $content->author])
                 </div>
 
                 <aside class="space-y-5 lg:sticky lg:top-36 lg:self-start">
@@ -114,6 +124,8 @@
                             @include('partials.affiliate-disclosure')
                         @endif
                     </div>
+                    @include('partials.advertise-cta', ['variant' => 'card'])
+                    <x-banner placement="sidebar" class="mb-5" />
                     <x-ad placement="sidebar" />
                 </aside>
             </div>

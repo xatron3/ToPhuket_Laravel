@@ -144,7 +144,8 @@
                         </a>
                     </div>
                 @endif
-                <x-ad placement="sidebar" />
+                <x-banner placement="sidebar" class="mb-5" />
+                    <x-ad placement="sidebar" />
             </aside>
         </div>
     </x-container>

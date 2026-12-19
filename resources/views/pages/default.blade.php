@@ -12,6 +12,11 @@
                 @unless(str_contains((string) $body, '<h1'))
                     <h1 class="mt-4 font-display text-3xl font-bold leading-tight text-brand-900 sm:text-4xl">{{ $page->title }}</h1>
                 @endunless
+                @if($page->author)
+                    <div class="mt-3">
+                        @include('partials.author-byline', ['author' => $page->author, 'content' => $page])
+                    </div>
+                @endif
             </x-container>
         </header>
 
@@ -20,12 +25,19 @@
                 <div class="entry-content" data-entry-body>{!! $body !!}</div>
                 <x-ad placement="article_end" class="mt-10" />
                 @include('partials.faqs', ['faqs' => $page->faqs])
+                <div class="mt-8">
+                    @include('partials.author-box', ['author' => $page->author])
+                </div>
             @else
                 <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
                     <div class="min-w-0">
                         <div class="entry-content" data-entry-body>{!! $body !!}</div>
 
                         <x-ad placement="article_end" class="mt-10" />
+
+                        <div class="mt-8">
+                            @include('partials.author-box', ['author' => $page->author])
+                        </div>
 
                         @if($page->hasCoordinates())
                             <x-map
@@ -71,6 +83,8 @@
                                 <a href="/contact/" class="inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 px-5 py-2.5 font-card text-sm font-medium text-brand-700 transition hover:border-brand-600 hover:bg-white">Contact us</a>
                             </div>
                         </div>
+                        @include('partials.advertise-cta', ['variant' => 'card'])
+                        <x-banner placement="sidebar" class="mb-5" />
                         <x-ad placement="sidebar" />
                     </aside>
                 </div>

@@ -8,7 +8,7 @@
         $labelClass = 'mb-1.5 block font-ui text-[11px] font-semibold uppercase tracking-wider text-slate-500';
     @endphp
 
-    <form method="POST" action="{{ route('admin.profile.update') }}" class="mx-auto max-w-2xl space-y-6">
+    <form method="POST" action="{{ route('admin.profile.update') }}" class="mx-auto max-w-3xl space-y-6">
         @csrf
         @method('PUT')
 
@@ -28,6 +28,22 @@
                 </div>
             </div>
         </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
+            <h2 class="font-display text-lg font-bold text-brand-900">Public profile visibility</h2>
+            <div class="mt-4">
+                <input type="hidden" name="is_author" value="0">
+                <label class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+                    <input type="checkbox" name="is_author" value="1" @checked((string) old('is_author', (int) $user->is_author) === '1') class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <span>
+                        <span class="block font-semibold text-brand-900">Publish my author profile</span>
+                        <span class="mt-0.5 block text-xs text-slate-500">Show this profile on <span class="font-mono">/authors/</span> and link your bylines to it.</span>
+                    </span>
+                </label>
+            </div>
+        </section>
+
+        @include('admin.partials.author-profile-fields', ['user' => $user])
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
             <h2 class="font-display text-lg font-bold text-brand-900">Change password</h2>
@@ -52,8 +68,8 @@
 
         @include('admin.partials.save-bar', [
             'saveLabel' => 'Save profile',
-            'viewUrl' => url('/'),
-            'viewLabel' => 'View site',
+            'viewUrl' => $user->profileUrl() ?: url('/'),
+            'viewLabel' => $user->profileUrl() ? 'View profile' : 'View site',
         ])
     </form>
 @endsection

@@ -2,6 +2,13 @@
     $logo = \App\Support\Site::logo();
     $footer = config('site.footer');
     $footerCities = \App\Models\City::query()->published()->ordered()->limit(5)->get();
+    $quickLinks = $footer['quick_links'];
+    if (! collect($quickLinks)->contains(fn ($link) => ($link['url'] ?? '') === '/authors/')) {
+        $quickLinks[] = ['label' => 'Our Writers', 'url' => '/authors/'];
+    }
+    if (! collect($quickLinks)->contains(fn ($link) => ($link['url'] ?? '') === '/advertise/')) {
+        $quickLinks[] = ['label' => 'Advertise', 'url' => '/advertise/'];
+    }
 @endphp
 
 <footer class="site-footer bg-gray-900 text-sm text-gray-400">
@@ -49,11 +56,15 @@
             <div>
                 <h3 class="mb-4 font-ui text-xs font-semibold uppercase tracking-widest text-white">Company</h3>
                 <ul class="flex flex-col gap-2">
-                    @foreach($footer['quick_links'] as $link)
+                    @foreach($quickLinks as $link)
                         <li><a href="{{ $link['url'] }}" class="transition hover:text-accent">{{ $link['label'] }}</a></li>
                     @endforeach
                 </ul>
             </div>
+        </div>
+
+        <div class="mt-10">
+            @include('partials.advertise-cta', ['variant' => 'footer'])
         </div>
     </x-container>
 

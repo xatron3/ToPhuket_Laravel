@@ -25,6 +25,11 @@
                 @if($content->excerpt)
                     <p class="mt-4 max-w-3xl text-lg leading-relaxed text-brand-50/90">{{ \App\Support\Html::plainText($content->excerpt, 0) }}</p>
                 @endif
+                @if($content->author)
+                    <div class="mt-4">
+                        @include('partials.author-byline', ['author' => $content->author, 'content' => $content, 'tone' => 'dark'])
+                    </div>
+                @endif
                 <div class="mt-5 flex flex-wrap items-center gap-2">
                     @foreach($cities as $city)
                         <a href="{{ $city->urlPath() }}" class="rounded-full bg-white/10 px-3 py-1 font-ui text-xs font-semibold text-white transition hover:bg-white/20 hover:text-sand">{{ $city->title }}</a>
@@ -81,6 +86,8 @@
                     @endif
 
                     @include('partials.faqs', ['faqs' => $content->faqs])
+
+                    @include('partials.author-box', ['author' => $content->author])
                 </div>
 
                 <aside class="space-y-5 lg:sticky lg:top-36 lg:self-start">
@@ -103,6 +110,8 @@
                             </div>
                         @endif
                     </div>
+                    @include('partials.advertise-cta', ['variant' => 'card'])
+                    <x-banner placement="sidebar" class="mb-5" />
                     <x-ad placement="sidebar" />
                 </aside>
             </div>

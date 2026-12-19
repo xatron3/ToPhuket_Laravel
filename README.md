@@ -59,7 +59,10 @@ php artisan serve
 | `redirects` | 301 redirects for legacy URL shapes and old slugs. |
 | `menus` / `menu_items` | Legacy navigation tables. Header and top bar navigation are code-defined in `app/Support/Navigation.php`. |
 | `form_submissions` | Contact form submissions. |
-| `users` | Authors (name, bio, avatar). |
+| `users` | Admin accounts and public author profiles (role, bio, expertise, languages, social links, avatar, `is_admin`, `is_author`). |
+| `ad_products` / `ad_product_variants` | Advertising catalogue (promoted listings, sponsored post, backlink, banner ads) and banner placement prices. Editable in Admin -> Advertise -> Products & pricing. |
+| `ad_orders` | Advertising orders with pricing, Stripe IDs, run dates and fulfilment status. |
+| `ad_banners` | Uploaded banner creatives, placements, live dates and click/impression counters. |
 
 ## Useful commands
 
@@ -68,6 +71,7 @@ php artisan serve
 | `php artisan test` | Read-only feature smoke tests |
 | `npm run build` | Compile CSS/JS assets |
 | `php artisan storage:link` | Link `public/storage` to `storage/app/public` |
+| `php artisan advertise:expire` | Expire banners and complete promoted orders whose paid run has ended (scheduled every 15 minutes) |
 
 ## Main directories
 
@@ -102,7 +106,8 @@ routes/web.php             URL structure + SEO endpoints
 - `/beaches/{slug}/` beaches
 - `/hotels-phuket/{slug}/` hotels
 - `/category/{slug}/`, `/tag/{slug}/`, `/location-type/{slug}/`, `/bar_type/{slug}/` archives
-- `/sitemap_index.xml` + `page-sitemap.xml`, `post-sitemap.xml`, `beaches-sitemap.xml`, …
+- `/authors/` writer directory and `/author/{slug}/` author profiles (ProfilePage + Person schema)
+- `/sitemap_index.xml` + `page-sitemap.xml`, `post-sitemap.xml`, `beaches-sitemap.xml`, `authors-sitemap.xml`, …
 - `/robots.txt`, `/search?s=…`
 
 ## Affiliate links (CJ / Booking.com)
@@ -185,6 +190,59 @@ every unit is labelled "Advertisement".
 Key code: `app/Support/Ads.php` (settings, slots, in-article injection),
 `resources/views/components/ad.blade.php` (`<x-ad placement="…" />`),
 `app/Http/Controllers/AdsenseController.php` (`/ads.txt`).
+
+## Advertising (paid placements, banners & Stripe)
+
+The public advertising section lives at `/advertise/` with a landing page and a
+product page per placement (`/advertise/promoted-hotels/`,
+`/advertise/promoted-restaurants/`, `/advertise/promoted-activities/`,
+`/advertise/promoted-posts/`, `/advertise/backlinks/`, `/advertise/banner-ads/`).
+Prices are in USD and are stored in `ad_products` / `ad_product_variants`, seeded
+from `config/advertise.php` and editable in **Admin -> Advertise -> Products &
+pricing** (`/admin/advertise/products`) together with the auto-activation switch.
+A **site-wide discount** (30% by default, stored in `site_settings` as
+`advertise.discount_percent`) is applied to every product and banner placement;
+change it to any percentage from 0 to 100 in the same admin screen. Volume
+discounts for longer campaigns stack on top of the site-wide discount and the
+sale price is shown with the original struck through on the public `/advertise/`
+pages and at Stripe checkout. The advertise section is linked from the footer,
+the header top bar, the contact form, content sidebars and the homepage.
+
+Payments use Stripe Checkout (no extra Composer package needed):
+
+1. Copy your keys from https://dashboard.stripe.com/apikeys and add them to
+   `.env`: `STRIPE_SECRET` (required for Checkout — `sk_test_...` or
+   `sk_live_...`), `STRIPE_KEY` (`pk_test_...` / `pk_live_...`) and
+   `STRIPE_WEBHOOK_SECRET` (step 2). Run `php artisan config:clear` after editing.
+   While the keys are empty the order form still creates pending orders as
+   requests so nothing is lost. The status of both keys is shown in
+   **Admin -> Advertise -> Products & pricing**.
+2. In Stripe → Developers → Webhooks create a webhook pointing at
+   `https://your-domain/advertise/stripe/webhook` and subscribe to
+   `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+   Copy its signing secret to `STRIPE_WEBHOOK_SECRET`. The return URL
+   (`?session_id=...`) also settles the order if the buyer comes back before the
+   webhook arrives.
+3. Paid banner orders go live automatically for the number of weeks purchased
+   (unless auto-activation is turned off for manual review) and are served in
+   the header, sidebar, in-feed and footer slots, taking priority over AdSense
+   in those slots. Click and impression tracking is built in.
+4. Promoted hotels, restaurants, activities and posts are fulfilled in
+   **Admin -> Advertise -> Ad orders**: open the paid order, link the content
+   item to promote (or create it), set the run dates and save as **Active**.
+   Promoted content is pulled to the top of its hub/homepage section with a
+   Sponsored badge while `starts_at`/`ends_at` are in range.
+5. Keep the scheduler running (`php artisan schedule:work` locally, or cron on
+   the server) so `advertise:expire` completes campaigns when their run ends.
+
+Key code: `config/advertise.php`, `app/Support/Advertise.php`,
+`app/Support/Promotions.php`, `app/Services/Advertise/AdvertiseService.php`,
+`app/Services/Advertise/StripeClient.php`, `app/Http/Controllers/AdvertiseController.php`,
+`app/Http/Controllers/Admin/AdOrderController.php`,
+`app/Http/Controllers/Admin/AdBannerController.php`,
+`app/Http/Controllers/Admin/AdProductController.php`,
+`resources/views/advertise/`, `resources/views/admin/advertise/`,
+`resources/views/components/banner.blade.php`.
 
 ## Push content to the live site
 

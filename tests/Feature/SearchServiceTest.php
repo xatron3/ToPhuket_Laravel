@@ -44,7 +44,7 @@ class SearchServiceTest extends TestCase
         $restaurants = $this->search('restaurants');
 
         $this->assertSame('hotel', $hotels['groups'][0]['key']);
-        $this->assertSame(24, $hotels['counts']['hotel']);
+        $this->assertSame(29, $hotels['counts']['hotel']);
         $this->assertSame('restaurant', $restaurants['groups'][0]['key']);
         $this->assertSame(70, $restaurants['counts']['restaurant']);
     }

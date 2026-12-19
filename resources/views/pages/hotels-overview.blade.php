@@ -157,8 +157,9 @@
             </form>
             <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @forelse($hotels as $hotel)
-                    @include('partials.cards.hotel', ['item' => $hotel])
+                    @include('partials.cards.hotel', ['item' => $hotel, 'promoted' => in_array($hotel->id, $promotedIds ?? [], true)])
                     @if($loop->iteration === 3)
+                        <x-banner placement="in_feed" class="my-2 sm:col-span-2 lg:col-span-3" />
                         <x-ad placement="in_feed" class="my-2 sm:col-span-2 lg:col-span-3" />
                     @endif
                 @empty
@@ -250,6 +251,7 @@
                             @include('partials.affiliate-disclosure')
                         @endif
                     </div>
+                    <x-banner placement="sidebar" class="mb-5" />
                     <x-ad placement="sidebar" />
                 </aside>
             </div>

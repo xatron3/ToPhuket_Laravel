@@ -27,3 +27,7 @@
     </div>
     <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 font-card text-[15px] font-medium text-white transition hover:-translate-y-0.5 hover:bg-accent-dark">Send message</button>
 </form>
+
+<div class="mt-6 max-w-2xl">
+    @include('partials.advertise-cta', ['variant' => 'card'])
+</div>

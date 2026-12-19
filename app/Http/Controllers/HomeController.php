@@ -11,6 +11,7 @@ use App\Models\Restaurant;
 use App\Services\MapService;
 use App\Services\SeoBuilder;
 use App\Support\MonthlyGuide;
+use App\Support\Promotions;
 use App\Support\Site;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -48,13 +49,20 @@ class HomeController extends Controller
         $guides = Article::query()->published()->with(['featuredImage', 'categories'])
             ->orderByDesc('published_at')->limit(6)->get();
 
+        // Paid promotions lead their section while the campaign is live.
+        $activities = Promotions::mergeInto('activity', $activities)->take(8)->values();
+        $restaurants = Promotions::mergeInto('restaurant', $restaurants)->take(6)->values();
+        $hotels = Promotions::mergeInto('hotel', $hotels)->take(4)->values();
+        $guides = Promotions::mergeInto('post', $guides)->take(6)->values();
+        $promotedIds = Promotions::activeContentIds();
+
         $monthlyGuides = MonthlyGuide::all();
 
         $seo = SeoBuilder::home();
         $map = $mapService->homepage();
 
         return view('pages.home', compact(
-            'page', 'cities', 'beaches', 'activities', 'restaurants', 'hotels', 'guides', 'monthlyGuides', 'seo', 'map'
+            'page', 'cities', 'beaches', 'activities', 'restaurants', 'hotels', 'guides', 'monthlyGuides', 'seo', 'map', 'promotedIds'
         ));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdOrder;
 use App\Models\Content;
 use App\Models\FormSubmission;
 use App\Models\Media;
@@ -34,6 +35,7 @@ class DashboardController extends Controller
         $recentSubmissions = FormSubmission::query()->latest()->limit(5)->get();
 
         $libraryStats = [
+            ['label' => 'Ad orders', 'value' => AdOrder::query()->count(), 'icon' => 'fa-receipt', 'url' => route('admin.advertise.orders.index')],
             ['label' => 'Media files', 'value' => Media::query()->count(), 'icon' => 'fa-images', 'url' => route('admin.media.index')],
             ['label' => 'Terms', 'value' => Term::query()->count(), 'icon' => 'fa-tags', 'url' => route('admin.terms.index')],
             ['label' => 'Redirects', 'value' => Redirect::query()->count(), 'icon' => 'fa-arrows-turn-right', 'url' => route('admin.redirects.index')],

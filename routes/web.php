@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AdsenseController;
+use App\Http\Controllers\AdvertiseController;
 use App\Http\Controllers\ArchiveController;
+use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\HomeController;
@@ -58,6 +60,34 @@ Route::get('/category/{term}', [ArchiveController::class, 'showCategory'])->wher
 Route::get('/tag/{term}', [ArchiveController::class, 'showTag'])->where('term', '[^/]+');
 Route::get('/location-type/{term}', [ArchiveController::class, 'showLocationType'])->where('term', '[^/]+');
 Route::get('/bar_type/{term}', [ArchiveController::class, 'showBarType'])->where('term', '[^/]+');
+
+/*
+|--------------------------------------------------------------------------
+| Author profiles
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/authors', [AuthorController::class, 'index'])->name('authors.index');
+Route::get('/author/{slug}', [AuthorController::class, 'show'])->where('slug', '[^/]+')->name('authors.show');
+
+/*
+|--------------------------------------------------------------------------
+| Advertise: catalogue, product pages, checkout, webhook & banner tracking
+|--------------------------------------------------------------------------
+| Registered before the root-level content catch-all so /advertise/ and its
+| sub-pages are never resolved as content slugs.
+*/
+
+Route::prefix('advertise')->name('advertise.')->group(function () {
+    Route::get('/', [AdvertiseController::class, 'index'])->name('index');
+    Route::get('order/{reference}', [AdvertiseController::class, 'showOrder'])->name('orders.show');
+    Route::post('order/{reference}/pay', [AdvertiseController::class, 'pay'])->name('orders.pay');
+    Route::get('banner/{banner}/click', [AdvertiseController::class, 'bannerClick'])->whereNumber('banner')->name('banner.click');
+    Route::get('banner/{banner}/impression', [AdvertiseController::class, 'bannerImpression'])->whereNumber('banner')->name('banner.impression');
+    Route::post('stripe/webhook', [AdvertiseController::class, 'webhook'])->name('webhook');
+    Route::get('{slug}', [AdvertiseController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('show');
+    Route::post('{slug}/order', [AdvertiseController::class, 'store'])->where('slug', '[a-z0-9-]+')->name('orders.store');
+});
 
 /*
 |--------------------------------------------------------------------------

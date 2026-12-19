@@ -18,11 +18,6 @@ return [
     /* ------------------------------------------------------------------
      | Patong, Kalim, Tri Trang and Emerald Bay
      | ------------------------------------------------------------------ */
-    ['name' => 'Avista Hideaway Phuket Patong', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Hillside pool resort above Patong with shuttle access to the beach.'],
-    ['name' => 'Beyond Patong', 'area' => 'patong', 'stars' => 4, 'type' => 'hotel', 'note' => 'Modern hotel a short walk from Patong Beach and Bangla Road.'],
-    ['name' => 'Burasari Phuket', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Thai-style resort on the quieter edge of Patong Beach.'],
-    ['name' => 'Crest Resort & Pool Villas', 'area' => 'patong', 'stars' => 5, 'type' => 'resort', 'note' => 'Hillside resort with pool villas overlooking Patong Bay.'],
-    ['name' => 'Diamond Cliff Resort & Spa', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Large hillside resort at the northern end of Patong Beach.'],
     ['name' => 'DoubleTree by Hilton Phuket Banthai Resort', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront resort directly on Patong Beach.'],
     ['name' => 'Four Points by Sheraton Phuket Patong Beach Resort', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Marriott beachfront resort on Patong Beach.'],
     ['name' => 'Grand Mercure Phuket Patong', 'area' => 'patong', 'stars' => 4, 'type' => 'hotel', 'note' => 'Central Patong hotel with a rooftop pool.'],

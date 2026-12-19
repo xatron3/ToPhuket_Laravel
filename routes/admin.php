@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AdBannerController;
+use App\Http\Controllers\Admin\AdOrderController;
+use App\Http\Controllers\Admin\AdProductController;
 use App\Http\Controllers\Admin\AffiliateController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ContentController;
@@ -7,6 +10,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FormSubmissionController;
 use App\Http\Controllers\Admin\HotelImportController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MonthlyGuideController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PushController;
 use App\Http\Controllers\Admin\RedirectController;
@@ -49,6 +53,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('{id}', [ContentController::class, 'destroy'])->where('type', $typePattern)->whereNumber('id')->name('destroy');
         });
 
+        /* Homepage "Phuket by Month" custom highlights */
+        Route::get('monthly-guide', [MonthlyGuideController::class, 'edit'])->name('monthly-guide.edit');
+        Route::put('monthly-guide', [MonthlyGuideController::class, 'update'])->name('monthly-guide.update');
+
         /* Hotel prompt export / JSON import (ChatGPT) */
         Route::get('hotels/import', [HotelImportController::class, 'index'])->name('hotels.import');
         Route::post('hotels/import', [HotelImportController::class, 'import'])->name('hotels.import.store');
@@ -87,6 +95,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('submissions', [FormSubmissionController::class, 'index'])->name('submissions.index');
         Route::get('submissions/{id}', [FormSubmissionController::class, 'show'])->whereNumber('id')->name('submissions.show');
         Route::delete('submissions/{id}', [FormSubmissionController::class, 'destroy'])->whereNumber('id')->name('submissions.destroy');
+
+        /* Advertising orders, banners and pricing */
+        Route::prefix('advertise')->name('advertise.')->group(function () {
+            Route::get('orders', [AdOrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/{id}', [AdOrderController::class, 'show'])->whereNumber('id')->name('orders.show');
+            Route::put('orders/{id}', [AdOrderController::class, 'update'])->whereNumber('id')->name('orders.update');
+
+            Route::get('banners', [AdBannerController::class, 'index'])->name('banners.index');
+            Route::get('banners/{id}/edit', [AdBannerController::class, 'edit'])->whereNumber('id')->name('banners.edit');
+            Route::put('banners/{id}', [AdBannerController::class, 'update'])->whereNumber('id')->name('banners.update');
+            Route::delete('banners/{id}', [AdBannerController::class, 'destroy'])->whereNumber('id')->name('banners.destroy');
+
+            Route::get('products', [AdProductController::class, 'index'])->name('products.index');
+            Route::put('products', [AdProductController::class, 'update'])->name('products.update');
+        });
 
         /* Affiliate links (CJ / Booking.com) */
         Route::get('affiliate', [AffiliateController::class, 'index'])->name('affiliate.index');
