@@ -18,18 +18,104 @@ document.addEventListener('DOMContentLoaded', () => {
     initContentChecklists();
     initCopyButtons();
     initPushSelection();
+    initAutoSubmitForms();
+    initDirtyGuards();
+    initSaveShortcuts();
 });
 
 function initSidebar() {
     const sidebar = document.getElementById('admin-sidebar');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
 
     if (!sidebar) return;
 
+    const isMobile = () => !window.matchMedia('(min-width: 1024px)').matches;
+
+    const setOpen = (open) => {
+        sidebar.classList.toggle('-translate-x-full', !open);
+
+        if (overlay) overlay.classList.toggle('hidden', !open);
+
+        document.body.classList.toggle('overflow-hidden', open && isMobile());
+
+        document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    };
+
     document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
-            sidebar.classList.toggle('hidden');
-            sidebar.classList.toggle('flex');
+            setOpen(sidebar.classList.contains('-translate-x-full'));
         });
+    });
+
+    if (overlay) {
+        overlay.addEventListener('click', () => setOpen(false));
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isMobile() && !sidebar.classList.contains('-translate-x-full')) {
+            setOpen(false);
+        }
+    });
+
+    sidebar.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+            if (isMobile()) setOpen(false);
+        });
+    });
+
+    window.addEventListener('resize', () => {
+        if (!isMobile()) setOpen(false);
+    });
+}
+
+function initAutoSubmitForms() {
+    document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
+        form.querySelectorAll('select').forEach((select) => {
+            select.addEventListener('change', () => form.requestSubmit());
+        });
+    });
+}
+
+/* Warn before leaving a long form with unsaved changes. */
+function initDirtyGuards() {
+    document.querySelectorAll('form[data-dirty-guard]').forEach((form) => {
+        let dirty = false;
+        let submitting = false;
+
+        const markDirty = () => {
+            if (!submitting) dirty = true;
+        };
+
+        form.addEventListener('input', markDirty, true);
+        form.addEventListener('change', markDirty, true);
+
+        form.addEventListener('submit', () => {
+            submitting = true;
+            dirty = false;
+        });
+
+        window.addEventListener('beforeunload', (event) => {
+            if (!dirty || submitting) return;
+
+            event.preventDefault();
+            event.returnValue = '';
+        });
+    });
+}
+
+/* Ctrl/Cmd+S saves the focused admin form. */
+function initSaveShortcuts() {
+    document.addEventListener('keydown', (event) => {
+        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
+
+        const form = document.querySelector('form[data-dirty-guard]');
+
+        if (!form) return;
+
+        event.preventDefault();
+        form.requestSubmit();
     });
 }
 
@@ -1290,7 +1376,7 @@ function setupContentBuilder(root) {
     const createBlockElement = (block, index) => {
         const meta = builderBlockMeta[block.type] || builderBlockMeta.paragraph;
         const card = document.createElement('div');
-        card.className = 'rounded-xl border border-slate-200 bg-white p-3 shadow-sm';
+        card.className = 'rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm';
         card.dataset.builderBlock = '';
         card.dataset.blockIndex = String(index);
         card.dataset.blockType = block.type;

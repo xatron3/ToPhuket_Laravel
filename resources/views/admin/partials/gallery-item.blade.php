@@ -2,7 +2,7 @@
     <input type="hidden" name="{{ $inputName }}[]" value="{{ $mediaId }}" data-gallery-input>
     <div class="relative aspect-[4/3] overflow-hidden bg-brand-50">
         <img src="{{ $thumb }}" alt="" data-gallery-thumb class="h-full w-full object-cover">
-        <div class="absolute right-1.5 top-1.5 flex gap-1">
+        <div class="absolute right-1.5 top-1.5 flex gap-1 opacity-90 transition group-hover:opacity-100">
             <button type="button" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 text-[11px] text-slate-600 shadow-card transition hover:bg-white hover:text-brand-700" data-gallery-move="up" aria-label="Move image earlier">
                 <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
             </button>

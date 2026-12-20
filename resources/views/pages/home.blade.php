@@ -76,6 +76,74 @@
         </x-container>
     </section>
 
+    <section id="trip-planner" class="relative overflow-hidden py-14 sm:py-16">
+        <div class="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-sun/15 blur-3xl"></div>
+        <x-container class="relative">
+            <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+                <div>
+                    <p class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-700">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[10px]" aria-hidden="true"></i> New · free trip planner
+                    </p>
+                    <h2 class="mt-4 font-display text-3xl font-bold leading-tight text-brand-900 sm:text-4xl">Plan your whole Phuket trip in minutes</h2>
+                    <p class="mt-3 max-w-xl text-lg leading-relaxed text-slate-600">Stop juggling tabs, notes and screenshots. Tell us who is travelling, how busy you want each day and what you love — we'll build a day-by-day Phuket trip plan from our locally researched beaches, restaurants, activities and stays.</p>
+
+                    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+                        @foreach([
+                            ['icon' => 'fa-calendar-days', 'text' => 'Day-by-day plan with morning, afternoon, evening and night ideas'],
+                            ['icon' => 'fa-sliders', 'text' => 'Tailored to couples, families, friends or solo travellers'],
+                            ['icon' => 'fa-bed', 'text' => 'Best-fit base area and hotel suggestions for your budget'],
+                            ['icon' => 'fa-share-nodes', 'text' => 'Save, edit, print and share your trip plan for free'],
+                        ] as $plannerPoint)
+                            <li class="flex items-start gap-2.5 text-[15px] leading-snug text-slate-700">
+                                <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><i class="fa-solid {{ $plannerPoint['icon'] }} text-[11px]" aria-hidden="true"></i></span>
+                                {{ $plannerPoint['text'] }}
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <div class="mt-7 flex flex-wrap items-center gap-3">
+                        <a href="{{ route('planner.index') }}" class="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 font-card text-[15px] font-medium text-white shadow-card transition hover:-translate-y-0.5 hover:bg-accent-dark">
+                            Open the trip planner <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                        </a>
+                        <span class="text-xs text-slate-500">Free · preview without signing up</span>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-100 via-brand-50 to-sand/40 blur-2xl" aria-hidden="true"></div>
+                    <form method="GET" action="{{ route('planner.index') }}" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-lift sm:p-6">
+                        <input type="hidden" name="plan" value="1">
+                        <p class="font-ui text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600">Quick start</p>
+                        <h3 class="mt-1 font-display text-xl font-bold text-brand-900">Get a sample trip plan in one click</h3>
+                        <p class="mt-1 text-sm text-slate-500">Pick a trip length and who's coming — we'll do the rest.</p>
+                        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                            <div>
+                                <label for="home-planner-days" class="mb-1.5 block font-ui text-[11px] font-semibold uppercase tracking-wider text-slate-500">Trip length</label>
+                                <select id="home-planner-days" name="days" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 font-sans text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15">
+                                    @foreach([3, 4, 5, 7, 10] as $presetDays)
+                                        <option value="{{ $presetDays }}" @selected($presetDays === 5)>{{ $presetDays }} days</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label for="home-planner-party" class="mb-1.5 block font-ui text-[11px] font-semibold uppercase tracking-wider text-slate-500">Who's coming?</label>
+                                <select id="home-planner-party" name="party" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 font-sans text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15">
+                                    @foreach(config('trips.party') as $key => $option)
+                                        <option value="{{ $key }}" @selected($key === 'couple')>{{ $option['label'] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-6 py-3 font-card text-[15px] font-medium text-white transition hover:bg-brand-700">
+                            <i class="fa-solid fa-wand-magic-sparkles text-sm" aria-hidden="true"></i> Plan my Phuket trip
+                        </button>
+                        <p class="mt-2.5 text-center text-xs text-slate-500">Then fine-tune pace, budget, interests and dates on the planner page.</p>
+                    </form>
+                </div>
+            </div>
+        </x-container>
+    </section>
+
     @include('partials.monthly-guide', ['monthlyGuides' => $monthlyGuides])
 
     @php $inFeedBanner = \App\Support\Advertise::bannerForPlacement('in_feed'); @endphp

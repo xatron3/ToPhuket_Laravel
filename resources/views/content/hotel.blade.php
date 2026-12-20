@@ -5,22 +5,37 @@
         $html = fn (?string $value) => \App\Support\Html::paragraphs((string) $value);
         $stars = (int) $content->metaString('hotel_star_rating');
         $priceFromLabel = $content->priceFromLabel();
+        $checkin = $content->metaString('hotel_checkin_time');
+        $checkout = $content->metaString('hotel_checkout_time');
+        $roomsCount = $content->metaString('hotel_rooms_count');
+        $roomsLabel = $roomsCount !== ''
+            ? (str_contains(strtolower($roomsCount), 'room') ? $roomsCount : $roomsCount.' rooms')
+            : null;
+
+        // Compact "At a glance" facts for the sticky sidebar. Secondary details
+        // sit in the collapsed "More details" list so the aside stays short.
         $facts = array_filter([
-            'Star rating' => $stars > 0 ? str_repeat('★', $stars).' ('.$stars.'-star)' : null,
-            'Property type' => $content->propertyTypeLabel(),
-            'Price band' => $content->priceBand(),
-            'Price from' => $priceFromLabel !== '' ? $priceFromLabel.' per night' : null,
+            'Nearest beach' => $content->nearestBeachLabel(),
+            'Airport' => $content->airportLabel(),
             'Address' => $content->metaString('hotel_address'),
-            'Nearest beach' => trim($content->metaString('hotel_nearest_beach').' — '.$content->metaString('hotel_beach_distance'), ' —'),
-            'Airport' => $content->metaString('hotel_airport_distance'),
-            'Check-in' => $content->metaString('hotel_checkin_time'),
-            'Check-out' => $content->metaString('hotel_checkout_time'),
+            'Property' => implode(' · ', array_filter([$content->propertyTypeLabel(), $roomsLabel])),
+            'Check-in/out' => implode(' · ', array_filter([
+                $checkin !== '' ? 'In '.$checkin : null,
+                $checkout !== '' ? 'out '.$checkout : null,
+            ])),
+        ]);
+        $moreFacts = array_filter([
+            'Price band' => $priceFromLabel !== '' ? $content->priceBand() : null,
             'Phone' => $content->metaString('hotel_phone'),
             'Email' => $content->metaString('hotel_email'),
-            'Rooms' => $content->metaString('hotel_rooms_count'),
             'Opened' => $content->metaString('hotel_opened_year'),
             'Renovated' => $content->metaString('hotel_renovated_year'),
             'Last verified' => $content->metaString('hotel_last_verified'),
+        ]);
+        // Full text for the compact one-line sidebar facts, shown on hover.
+        $factDetails = array_filter([
+            'Nearest beach' => trim($content->nearestBeachName().' — '.$content->metaString('hotel_beach_distance'), ' —'),
+            'Airport' => $content->metaString('hotel_airport_distance'),
         ]);
         $website = \App\Support\Html::relativeUrl($content->metaString('hotel_website_url'));
         $booking = $content->bookingUrl();
@@ -78,6 +93,7 @@
                         <a href="{{ $city->urlPath() }}" class="rounded-full bg-white/10 px-3 py-1 font-ui text-xs font-semibold text-white transition hover:bg-white/20 hover:text-sand">{{ $city->title }}</a>
                     @endforeach
                 </div>
+                @include('partials.favorite-button')
                 @if($hasActions)
                     <div class="mt-6 flex flex-wrap items-center gap-3">
                         @if($booking !== '')
@@ -215,58 +231,77 @@
                     @include('partials.faqs', ['faqs' => $content->faqs])
 
                     @include('partials.author-box', ['author' => $content->author])
+
+                    @include('partials.reviews')
                 </div>
 
-                <aside class="space-y-5 lg:sticky lg:top-36 lg:self-start">
+                <aside class="space-y-3 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto">
                     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-                        <div class="border-b border-slate-100 bg-gradient-to-br from-brand-50 to-white p-6">
-                            <p class="font-ui text-[11px] font-semibold uppercase tracking-wider text-brand-600">Check rates &amp; availability</p>
-                            <h2 class="mt-1 font-display text-xl font-bold text-brand-900">{{ $content->title }}</h2>
-                            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+                        <div class="border-b border-slate-100 bg-gradient-to-br from-brand-50 to-white p-4">
+                            <p class="font-ui text-[10px] font-semibold uppercase tracking-wider text-brand-600">Check rates &amp; availability</p>
+                            <h2 class="mt-0.5 font-display text-lg font-bold leading-snug text-brand-900">{{ $content->title }}</h2>
+                            <div class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
                                 @if($stars > 0)
                                     <span class="font-ui text-xs font-bold tracking-wide text-amber-500" aria-label="{{ $stars }}-star hotel">{{ str_repeat('★', $stars) }}</span>
                                 @endif
                                 @if($priceFromLabel !== '')
                                     <span class="text-slate-600">From <strong class="font-semibold text-brand-900">{{ $priceFromLabel }}</strong> / night</span>
                                 @elseif($content->priceBand())
-                                    <span class="rounded-full bg-brand-50 px-2.5 py-1 font-ui text-[11px] font-medium text-brand-700">{{ $content->priceBand() }}</span>
+                                    <span class="rounded-full bg-brand-50 px-2.5 py-0.5 font-ui text-[11px] font-medium text-brand-700">{{ $content->priceBand() }}</span>
                                 @endif
                             </div>
                             @if($hasActions)
-                                <div class="mt-4 flex flex-col gap-2">
+                                <div class="mt-3 flex flex-col gap-1.5">
                                     @if($booking !== '')
-                                        <a class="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-card text-sm font-semibold text-white transition hover:bg-accent-dark" href="{{ $booking }}" target="_blank" rel="{{ \App\Support\Affiliate::rel($booking) }}">
+                                        <a class="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 font-card text-[13px] font-semibold text-white transition hover:bg-accent-dark" href="{{ $booking }}" target="_blank" rel="{{ \App\Support\Affiliate::rel($booking) }}">
                                             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Check availability
                                         </a>
-                                        <p class="text-center text-[11px] leading-relaxed text-slate-500">
-                                            {{ $bookingOnBooking ? 'Compare live room rates and availability on Booking.com.' : 'Check live rates and availability for your dates.' }}
-                                        </p>
                                     @endif
                                     @if($hasWebsite)
-                                        <a class="inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 px-5 py-2.5 font-card text-sm font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50" href="{{ $website }}" target="_blank" rel="noopener nofollow">Hotel website</a>
+                                        <a class="inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 px-4 py-2 font-card text-[13px] font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50" href="{{ $website }}" target="_blank" rel="noopener nofollow">Hotel website</a>
                                     @endif
                                 </div>
                             @endif
                             @if($bookingIsAffiliate)
-                                @include('partials.affiliate-disclosure')
+                                @include('partials.affiliate-disclosure', ['class' => 'mt-2 text-[10px] leading-snug text-slate-500'])
                             @endif
                         </div>
-                        <div class="p-6">
-                            <p class="font-ui text-[11px] font-semibold uppercase tracking-wider text-brand-600">At a glance</p>
+                        <div class="p-4">
+                            <p class="font-ui text-[10px] font-semibold uppercase tracking-wider text-brand-600">At a glance</p>
                             @if($facts !== [])
-                                <dl class="mt-3 divide-y divide-slate-100">
+                                <dl class="mt-1 divide-y divide-slate-100">
                                     @foreach($facts as $label => $value)
-                                        <div class="grid grid-cols-[105px_1fr] gap-3 py-2.5">
-                                            <dt class="font-ui text-[11px] font-semibold uppercase tracking-wider text-slate-500">{{ $label }}</dt>
-                                            <dd class="break-words text-[15px] font-medium text-brand-900">{{ $value }}</dd>
+                                        @php
+                                            $isCompact = isset($factDetails[$label]);
+                                            $factTitle = $label === 'Address' ? $value : ($isCompact && $factDetails[$label] !== $value ? $factDetails[$label] : null);
+                                        @endphp
+                                        <div class="grid grid-cols-[96px_1fr] items-baseline gap-2 py-1">
+                                            <dt class="font-ui text-[10px] font-semibold uppercase leading-tight tracking-wider text-slate-500">{{ $label }}</dt>
+                                            <dd class="min-w-0 truncate text-[13px] font-medium leading-snug text-brand-900"@if($factTitle !== null) title="{{ $factTitle }}"@endif>{{ $value }}</dd>
                                         </div>
                                     @endforeach
                                 </dl>
                             @endif
+                            @if($moreFacts !== [])
+                                <details class="group mt-1.5 border-t border-slate-100 pt-1.5">
+                                    <summary class="flex cursor-pointer list-none items-center justify-between gap-2 py-0.5 font-ui text-[10px] font-semibold uppercase tracking-wider text-brand-600 transition hover:text-brand-700 [&::-webkit-details-marker]:hidden">
+                                        More details
+                                        <i class="fa-solid fa-chevron-down text-[9px] transition group-open:rotate-180" aria-hidden="true"></i>
+                                    </summary>
+                                    <dl class="mt-1 divide-y divide-slate-100">
+                                        @foreach($moreFacts as $label => $value)
+                                            <div class="grid grid-cols-[96px_1fr] items-baseline gap-2 py-1">
+                                                <dt class="font-ui text-[10px] font-semibold uppercase leading-tight tracking-wider text-slate-500">{{ $label }}</dt>
+                                                <dd class="min-w-0 truncate text-[13px] font-medium leading-snug text-brand-900" title="{{ $value }}">{{ $value }}</dd>
+                                            </div>
+                                        @endforeach
+                                    </dl>
+                                </details>
+                            @endif
                         </div>
                     </div>
                     @include('partials.advertise-cta', ['variant' => 'card'])
-                    <x-banner placement="sidebar" class="mb-5" />
+                    <x-banner placement="sidebar" />
                     <x-ad placement="sidebar" />
                 </aside>
             </div>

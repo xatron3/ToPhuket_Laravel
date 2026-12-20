@@ -67,6 +67,10 @@
                 </div>
 
                 <aside class="space-y-5 lg:sticky lg:top-36 lg:self-start">
+                    @include('partials.planner-cta', [
+                        'headline' => 'Turn this guide into a real trip plan',
+                        'text' => 'Answer six quick questions and get a personalised day-by-day Phuket trip plan — free, editable and shareable.',
+                    ])
                     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
                         <p class="font-ui text-[11px] font-semibold uppercase tracking-wider text-brand-600">Plan your trip</p>
                         <h2 class="mt-1 font-display text-lg font-bold text-brand-900">Phuket travel guide</h2>
@@ -88,7 +92,7 @@
                     </div>
                     <div class="rounded-2xl border border-brand-200 bg-brand-50 p-6">
                         <h2 class="font-display text-lg font-bold text-brand-900">Complete Phuket guide</h2>
-                        <p class="mt-2 text-[15px] leading-relaxed text-slate-600">Itineraries, transport, where to stay and what to pack — all in one place.</p>
+                        <p class="mt-2 text-[15px] leading-relaxed text-slate-600">Trip plans, transport, where to stay and what to pack — all in one place.</p>
                         <a href="/complete-guide-phuket/" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 font-card text-sm font-medium text-white transition hover:bg-accent-dark">Open the guide</a>
                     </div>
                     @include('partials.advertise-cta', ['variant' => 'card'])

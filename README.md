@@ -261,10 +261,14 @@ content type and slug).
    **Admin &rarr; Push to live**. Use **Test connection** to check it.
 3. Pick one or more entries on `/admin/push` and click **Push** (or **Push
    selected**). The content edit screen and the content list also have a
-   **Push to live** button. Each entry shows its live status — **New** (not on
-   the live site yet), **Changed** (differs from the live copy) or **Up to
-   date**. Only new or changed entries can be pushed; entries already up to
-   date are disabled in the list and skipped server-side.
+   **Push to live** button. The list on `/admin/push` only shows entries that
+   can be pushed: **New** (not on the live site yet) or **Changed** (differs
+   from the live copy). Changed entries have an accordion overview: expand
+   **View what changed** to see each content form section that differs (for
+   example *Restaurant details*, *Cuisine & features*, *Location*, *SEO*) with
+   the new local value of every changed field. Entries that are already up to
+   date are hidden, the type tabs count the pushable entries, and up-to-date
+   entries are skipped server-side.
 4. Images (featured image, galleries and media fields) are uploaded once; the
    live site reuses them by `file_path`. Content relations (areas, featured
    guides, hotels, ...) are matched by slug, so push the referenced content
@@ -275,7 +279,27 @@ content type and slug).
 Change detection compares a fingerprint of each entry's full payload (built
 the same way on both sites) through `POST /api/push/status`, so nothing is
 stored locally and edits made directly on the live site also show up as
-**Changed**.
+**Changed**. The pushing site also sends per-field fingerprints, so the live
+site reports which fields differ (title, body content, specific custom fields,
+FAQs, terms, ...). Relation order is preserved on the live site, so a freshly
+pushed entry immediately reports as up to date. The author is synced by email:
+a missing author user is created on the live site and an entry without an
+author clears the live author. After pushing, the dev site re-checks the live
+copies and warns in the push results when something still differs, so a push
+that did not stick is never reported as a plain success.
+
+### Troubleshooting: entries stay listed after pushing
+
+The live site must run the same push receiver code as the dev site. The
+**Test connection** status and the **Push to live** page report when the live
+site runs an older receiver (`sync_version` is missing from `/api/push/ping`
+and `/api/push/status` does not return per-field `changes`). An older receiver
+reorders multi-value relation fields by database ID, cannot create a missing
+author user and cannot clear a removed author, so those entries look changed
+again right after every push. Deploy the current app code to the live site and
+push again; the accordion overview and the pushed entries then clear as
+expected. Pushing also re-uploads an image when the live media row exists but
+its file is missing from `storage/uploads`.
 
 Pushing never deletes entries on the live site: content is created or updated
 only, and the live site's own settings (`site_settings`) stay untouched. The

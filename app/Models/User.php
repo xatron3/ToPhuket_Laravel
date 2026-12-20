@@ -8,14 +8,17 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
 #[Fillable([
     'name', 'slug', 'email', 'password', 'bio', 'job_title', 'about', 'location',
     'years_experience', 'expertise', 'languages', 'social_links', 'avatar_media_id', 'is_author',
+    'registration_source',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -62,12 +65,116 @@ class User extends Authenticatable
             'expertise' => 'array',
             'languages' => 'array',
             'social_links' => 'array',
+            'login_count' => 'integer',
+            'last_login_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
     }
 
     public function isAdmin(): bool
     {
         return (bool) $this->is_admin;
+    }
+
+    /**
+     * A regular public member without staff roles.
+     */
+    public function isMember(): bool
+    {
+        return ! $this->is_admin && ! $this->is_author;
+    }
+
+    public function accountTypeLabel(): string
+    {
+        if ($this->is_admin) {
+            return 'Administrator';
+        }
+
+        return $this->is_author ? 'Author' : 'Member';
+    }
+
+    public function registrationSourceLabel(): string
+    {
+        return match ($this->registration_source) {
+            'google' => 'Google sign-up',
+            'web' => 'Website sign-up',
+            'admin' => 'Created by admin',
+            default => 'Unknown',
+        };
+    }
+
+    /**
+     * Whether the account can sign in with a password (Google-only accounts
+     * have no password until one is set from the account area).
+     */
+    public function hasPassword(): bool
+    {
+        return trim((string) $this->password) !== '';
+    }
+
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    /**
+     * Places saved by this member, newest first.
+     */
+    public function favoriteContents(): BelongsToMany
+    {
+        return $this->belongsToMany(Content::class, 'favorites')->withTimestamps();
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
+    }
+
+    public function socialAccount(string $provider): ?SocialAccount
+    {
+        if (! $this->relationLoaded('socialAccounts')) {
+            $this->load('socialAccounts');
+        }
+
+        return $this->socialAccounts->firstWhere('provider', $provider);
+    }
+
+    public function hasSocialAccount(string $provider): bool
+    {
+        return $this->socialAccount($provider) !== null;
+    }
+
+    public function hasGoogleAccount(): bool
+    {
+        return $this->hasSocialAccount(SocialAccount::PROVIDER_GOOGLE);
+    }
+
+    /**
+     * Store sign-in tracking details shown in the admin panel.
+     */
+    public function recordLogin(Request $request): void
+    {
+        $this->forceFill([
+            'last_login_at' => now(),
+            'last_login_ip' => $request->ip(),
+            'login_count' => (int) $this->login_count + 1,
+            'last_seen_at' => now(),
+        ])->saveQuietly();
+    }
+
+    public function reviewFor(Content $content): ?Review
+    {
+        return $this->reviews()->where('content_id', $content->id)->first();
     }
 
     public function avatar(): BelongsTo

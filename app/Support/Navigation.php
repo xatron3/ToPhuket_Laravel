@@ -23,6 +23,7 @@ class Navigation
     public static function topbar(): array
     {
         return [
+            ['label' => 'Trip Planner', 'url' => '/trip-planner/'],
             ['label' => 'Beaches', 'url' => '/beaches/'],
             ['label' => 'Phuket Town', 'url' => '/phuket-town/'],
             ['label' => 'Karon', 'url' => '/karon/'],

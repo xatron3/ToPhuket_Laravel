@@ -18,16 +18,12 @@ return [
     /* ------------------------------------------------------------------
      | Patong, Kalim, Tri Trang and Emerald Bay
      | ------------------------------------------------------------------ */
-    ['name' => 'DoubleTree by Hilton Phuket Banthai Resort', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront resort directly on Patong Beach.'],
     ['name' => 'Four Points by Sheraton Phuket Patong Beach Resort', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Marriott beachfront resort on Patong Beach.'],
     ['name' => 'Grand Mercure Phuket Patong', 'area' => 'patong', 'stars' => 4, 'type' => 'hotel', 'note' => 'Central Patong hotel with a rooftop pool.'],
-    ['name' => 'Holiday Inn Resort Phuket', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Family-friendly beachside resort in the quiet south of Patong.'],
     ['name' => 'Holiday Inn Express Phuket Patong Beach Central', 'area' => 'patong', 'stars' => 3, 'type' => 'hotel', 'note' => 'Value hotel a short walk from Patong Beach and shopping.'],
     ['name' => 'Impiana Resort Patong', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront resort with pool, spa and direct sand access.'],
-    ['name' => 'La Flora Resort Patong', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront boutique resort with private pool access.'],
     ['name' => 'Millennium Resort Patong Phuket', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Central Patong resort beside Jungceylon shopping centre.'],
     ['name' => 'Movenpick Myth Hotel Patong', 'area' => 'patong', 'stars' => 5, 'type' => 'hotel', 'note' => 'Newer upscale hotel near Patong Beach with rooftop pool.'],
-    ['name' => 'Novotel Phuket Resort', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Hillside resort above Patong Bay with pools and sea views.'],
     ['name' => 'Novotel Phuket Vintage Park Resort', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Family resort near Jungceylon and Patong Beach.'],
     ['name' => 'Phuket Graceland Resort & Spa', 'area' => 'patong', 'stars' => 4, 'type' => 'resort', 'note' => 'Large resort a short walk from Patong Beach.'],
     ['name' => 'Phuket Marriott Resort & Spa, Merlin Beach', 'area' => 'patong', 'stars' => 5, 'type' => 'resort', 'note' => 'Private Merlin Beach cove south of Patong.'],
@@ -65,7 +61,6 @@ return [
     /* ------------------------------------------------------------------
      | Karon, Kata and Kata Noi
      | ------------------------------------------------------------------ */
-    ['name' => 'Avista Grande Phuket Karon', 'area' => 'karon', 'stars' => 4, 'type' => 'resort', 'note' => 'Hillside resort with sea views above Karon Beach.'],
     ['name' => 'Centara Grand Beach Resort Phuket', 'area' => 'karon', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort at the north end of Karon Beach.'],
     ['name' => 'Hilton Phuket Arcadia Resort & Spa', 'area' => 'karon', 'stars' => 5, 'type' => 'resort', 'note' => 'Large beachfront resort with extensive gardens and pools.'],
     ['name' => 'Horizon Karon Beach Resort & Spa', 'area' => 'karon', 'stars' => 4, 'type' => 'resort', 'note' => 'Resort directly across the road from Karon Beach.'],
@@ -82,9 +77,7 @@ return [
     ['name' => 'Marina Phuket Resort', 'area' => 'karon', 'stars' => 4, 'type' => 'resort', 'note' => 'Garden resort near Karon Beach.'],
     ['name' => 'Peach Blossom Resort', 'area' => 'karon', 'stars' => 4, 'type' => 'resort', 'note' => 'Garden resort near Karon Beach.'],
     ['name' => 'Kata Rocks', 'area' => 'kata', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury pool villas overlooking Kata Beach.'],
-    ['name' => 'The Boathouse Phuket', 'area' => 'kata', 'stars' => 5, 'type' => 'boutique', 'note' => 'Boutique beachfront hotel in Kata with a well-known restaurant.'],
     ['name' => 'The Shore at Katathani', 'area' => 'kata', 'stars' => 5, 'type' => 'resort', 'note' => 'Adults-only pool villas at Kata Noi.'],
-    ['name' => 'Katathani Phuket Beach Resort', 'area' => 'kata', 'stars' => 5, 'type' => 'resort', 'note' => 'Large beachfront resort at Kata Noi.'],
     ['name' => "Mom Tri's Villa Royale", 'area' => 'kata', 'stars' => 5, 'type' => 'boutique', 'note' => 'Boutique resort on the headland at Kata Noi.'],
     ['name' => 'Malisa Villa Suites', 'area' => 'kata', 'stars' => 4, 'type' => 'resort', 'note' => 'Private pool villas in central Kata.'],
     ['name' => 'Sawasdee Village', 'area' => 'kata', 'stars' => 4, 'type' => 'resort', 'note' => 'Thai-style resort with ornate gardens and pool in Kata.'],
@@ -114,14 +107,12 @@ return [
     ['name' => 'Hyatt Regency Phuket Resort', 'area' => 'kamala', 'stars' => 5, 'type' => 'resort', 'note' => 'Hillside resort overlooking Kamala Bay.'],
     ['name' => 'Sunwing Kamala Beach', 'area' => 'kamala', 'stars' => 4, 'type' => 'resort', 'note' => 'Family resort on Kamala Beach.'],
     ['name' => 'Novotel Phuket Kamala Beach', 'area' => 'kamala', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront resort in Kamala.'],
-    ['name' => 'Keemala', 'area' => 'kamala', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury treehouse-style pool villas in the Kamala hills.'],
     ['name' => 'Ayara Kamala Resort & Spa', 'area' => 'kamala', 'stars' => 5, 'type' => 'resort', 'note' => 'Hillside pool villa resort in Kamala.'],
     ['name' => 'Cape Sienna Phuket Gourmet Hotel & Villas', 'area' => 'kamala', 'stars' => 4, 'type' => 'resort', 'note' => 'Sea-view hotel and villas in Kamala.'],
     ['name' => 'The Bell Pool Villa Resort Phuket', 'area' => 'kamala', 'stars' => 4, 'type' => 'resort', 'note' => 'Private pool villas in Kamala.'],
     ['name' => 'Layalina Hotel', 'area' => 'kamala', 'stars' => 3, 'type' => 'hotel', 'note' => 'Boutique hotel in Kamala.'],
     ['name' => 'Andara Resort & Villas', 'area' => 'kamala', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury pool villas in Kamala.'],
     ['name' => 'Thavorn Beach Village Resort & Spa', 'area' => 'kamala', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront resort at Nakalay Bay between Patong and Kamala.'],
-    ['name' => 'The Surin Phuket', 'area' => 'surin', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront luxury resort on Surin Beach.'],
     ['name' => 'Amanpuri', 'area' => 'surin', 'stars' => 5, 'type' => 'resort', 'note' => 'Iconic luxury resort on the headland at Surin Beach.'],
     ['name' => 'Twinpalms Phuket', 'area' => 'surin', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront design resort on Surin Beach.'],
     ['name' => 'The Chava Resort', 'area' => 'surin', 'stars' => 4, 'type' => 'resort', 'note' => 'Modern resort a short walk from Surin Beach.'],
@@ -131,7 +122,6 @@ return [
     ['name' => 'Dusit Thani Laguna Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort in the Laguna Bang Tao complex.'],
     ['name' => 'Angsana Laguna Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort in Laguna Bang Tao.'],
     ['name' => 'SAii Laguna Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort in Laguna Bang Tao.'],
-    ['name' => 'Banyan Tree Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury private pool villas in Laguna Bang Tao.'],
     ['name' => 'The Pavilions Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Private pool villas on the hillside between Bang Tao and Layan.'],
     ['name' => 'Anantara Layan Phuket Resort', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury resort at Layan Beach.'],
     ['name' => 'Sunwing Bangtao Beach', 'area' => 'bang-tao', 'stars' => 4, 'type' => 'resort', 'note' => 'Family resort on Bang Tao Beach.'],
@@ -169,12 +159,10 @@ return [
     /* ------------------------------------------------------------------
      | Phuket Town, Kathu, Koh Kaew, Siray, Cape Panwa and Ao Yon
      | ------------------------------------------------------------------ */
-    ['name' => 'Novotel Phuket Phokeethra', 'area' => 'phuket-town', 'stars' => 5, 'type' => 'hotel', 'note' => 'Modern hotel in central Phuket Town.'],
     ['name' => 'Courtyard by Marriott Phuket Town', 'area' => 'phuket-town', 'stars' => 4, 'type' => 'hotel', 'note' => 'Modern hotel in Phuket Town.'],
     ['name' => 'Ramada Plaza by Wyndham Chao Fah Phuket', 'area' => 'phuket-town', 'stars' => 4, 'type' => 'hotel', 'note' => 'Business hotel in Phuket Town.'],
     ['name' => 'ibis Styles Phuket City', 'area' => 'phuket-town', 'stars' => 3, 'type' => 'hotel', 'note' => 'Budget hotel in Phuket Town.'],
     ['name' => 'Blu Monkey Hub & Hotel Phuket', 'area' => 'phuket-town', 'stars' => 3, 'type' => 'hotel', 'note' => 'Stylish budget hotel in Phuket Town.'],
-    ['name' => 'The Memory at On On Hotel', 'area' => 'phuket-town', 'stars' => 3, 'type' => 'boutique', 'note' => 'Heritage boutique hotel in Phuket Old Town.'],
     ['name' => 'Royal Phuket City Hotel', 'area' => 'phuket-town', 'stars' => 4, 'type' => 'hotel', 'note' => 'City hotel in central Phuket Town.'],
     ['name' => 'Phuket Merlin Hotel', 'area' => 'phuket-town', 'stars' => 3, 'type' => 'hotel', 'note' => 'Classic hotel in Phuket Town.'],
     ['name' => 'Pearl Hotel Phuket', 'area' => 'phuket-town', 'stars' => 3, 'type' => 'hotel', 'note' => 'City hotel in Phuket Town.'],
@@ -196,7 +184,6 @@ return [
     ['name' => 'Tinidee Golf Resort Phuket', 'area' => 'kathu', 'stars' => 4, 'type' => 'resort', 'note' => 'Golf resort in Kathu near Loch Palm.'],
     ['name' => 'Boat Lagoon Resort', 'area' => 'kathu', 'stars' => 4, 'type' => 'resort', 'note' => 'Marina resort in Koh Kaew.'],
     ['name' => 'NH Boat Lagoon Phuket Resort', 'area' => 'kathu', 'stars' => 4, 'type' => 'hotel', 'note' => 'Marina-side hotel in Koh Kaew.'],
-    ['name' => 'Sri Panwa Phuket', 'area' => 'wichit', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury private pool villas at Cape Panwa.'],
     ['name' => 'Amatara Welleisure Resort', 'area' => 'wichit', 'stars' => 5, 'type' => 'resort', 'note' => 'Wellness resort at Cape Panwa.'],
     ['name' => 'Pullman Phuket Panwa Beach Resort', 'area' => 'wichit', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort at Cape Panwa.'],
     ['name' => 'Cape Panwa Hotel', 'area' => 'wichit', 'stars' => 4, 'type' => 'resort', 'note' => 'Classic beachfront hotel at Cape Panwa.'],
@@ -217,5 +204,4 @@ return [
     ['name' => 'Le Viman Resort & Spa', 'area' => 'rawai', 'stars' => 4, 'type' => 'resort', 'note' => 'Hillside pool villas in Rawai.'],
     ['name' => 'Wyndham Grand Nai Harn Beach Phuket', 'area' => 'nai-harn', 'stars' => 5, 'type' => 'resort', 'note' => 'Upscale resort near Nai Harn Beach.'],
     ['name' => 'The Title V', 'area' => 'nai-harn', 'stars' => 4, 'type' => 'apartment', 'note' => 'Pool apartments near Nai Harn Beach.'],
-    ['name' => 'Villa Zolitude Resort & Spa', 'area' => 'chalong', 'stars' => 5, 'type' => 'resort', 'note' => 'Private pool villas in the Chalong hills.'],
 ];

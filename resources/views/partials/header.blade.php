@@ -43,9 +43,30 @@
             </nav>
 
             <div class="flex shrink-0 items-center gap-2">
+                <a href="{{ route('planner.index') }}" aria-label="Trip planner" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white transition hover:bg-accent-dark md:hidden">
+                    <i class="fa-solid fa-route text-sm" aria-hidden="true"></i>
+                </a>
+                <a href="{{ route('planner.index') }}" class="hidden h-10 items-center gap-1.5 rounded-full bg-accent px-4 font-card text-[13px] font-semibold text-white shadow-sm transition hover:bg-accent-dark md:inline-flex">
+                    <i class="fa-solid fa-route text-xs" aria-hidden="true"></i> Plan a trip
+                </a>
                 <a href="/search" aria-label="Search" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-900 transition hover:bg-brand-600 hover:text-white">
                     <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
                 </a>
+                @auth
+                    <a href="{{ route('account.index') }}" aria-label="My account" class="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-3 text-brand-900 transition hover:border-brand-300 hover:bg-brand-50">
+                        @if(auth()->user()->avatar)
+                            <img src="{{ auth()->user()->avatar->url('thumbnail') }}" alt="" width="28" height="28" class="h-7 w-7 rounded-full object-cover">
+                        @else
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 font-ui text-[11px] font-semibold text-white">{{ auth()->user()->initials() }}</span>
+                        @endif
+                        <span class="hidden font-ui text-[13px] font-semibold sm:inline">{{ auth()->user()->firstName() }}</span>
+                    </a>
+                @else
+                    <a href="{{ route('account.login') }}" aria-label="Sign in" class="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 font-ui text-[13px] font-semibold text-brand-900 transition hover:border-brand-300 hover:bg-brand-50">
+                        <i class="fa-regular fa-user text-sm" aria-hidden="true"></i>
+                        <span class="hidden sm:inline">Sign in</span>
+                    </a>
+                @endauth
                 <button class="nav-toggle inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-brand-900 transition hover:border-brand-300 hover:bg-brand-50 lg:hidden" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
                     <i class="fa-solid fa-bars text-base" aria-hidden="true"></i>
                 </button>

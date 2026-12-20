@@ -30,22 +30,22 @@ class SiteTest extends TestCase
 
     public function test_content_is_seeded(): void
     {
-        $this->assertSame(285, Content::query()->count());
-        $this->assertSame(2629, ContentMeta::query()->count());
-        $this->assertSame(500, Media::query()->count());
+        $this->assertSame(305, Content::query()->count());
+        $this->assertSame(3280, ContentMeta::query()->count());
+        $this->assertSame(618, Media::query()->count());
         $this->assertSame(100, Term::query()->count());
-        $this->assertSame(1191, Faq::query()->count());
+        $this->assertSame(1330, Faq::query()->count());
         $this->assertSame(175, Redirect::query()->count());
 
         $published = Content::query()->published()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type')->all();
 
         $this->assertSame(21, (int) $published['page']);
-        $this->assertSame(62, (int) $published['post']);
+        $this->assertSame(63, (int) $published['post']);
         $this->assertSame(33, (int) $published['beach']);
-        $this->assertSame(42, (int) $published['activity']);
+        $this->assertSame(47, (int) $published['activity']);
         $this->assertSame(14, (int) $published['city']);
         $this->assertSame(14, (int) $published['club']);
-        $this->assertSame(29, (int) $published['hotel']);
+        $this->assertSame(43, (int) $published['hotel']);
         $this->assertSame(70, (int) $published['restaurant']);
 
         foreach (['post_meta', 'settings', 'elementor_templates', 'acf_fields'] as $legacyTable) {
@@ -175,6 +175,26 @@ class SiteTest extends TestCase
             ->assertSee('"@type":"FAQPage"', false);
     }
 
+    public function test_new_activity_pages_render_with_seo_and_faq_schema(): void
+    {
+        $pages = [
+            '/phuket-elephant-sanctuary/' => 'Phuket Elephant Sanctuary: Ethical Elephant Visit Guide - ToPhuket',
+            '/blue-elephant-thai-cooking-class/' => 'Blue Elephant Thai Cooking Class in Phuket: What to Expect - ToPhuket',
+            '/simon-cabaret-phuket/' => 'Simon Cabaret Phuket: Show Times, Tickets &amp; Tips - ToPhuket',
+            '/phuket-sunset-cruise/' => 'Phuket Sunset Cruise: Promthep Cape Catamaran Guide - ToPhuket',
+            '/phuket-atv-tours/' => 'ATV Tours in Phuket: Jungle &amp; Big Buddha Ride Guide - ToPhuket',
+        ];
+
+        foreach ($pages as $path => $title) {
+            $this->getPage($path)
+                ->assertOk()
+                ->assertSee($title, false)
+                ->assertSee('"@type":"FAQPage"', false)
+                ->assertSee('Book now', false)
+                ->assertSee('/activities/', false);
+        }
+    }
+
     public function test_expanded_guides_render_and_old_alcohol_post_is_consolidated(): void
     {
         $this->getPage('/best-rooftop-bars-phuket/')
@@ -220,6 +240,31 @@ class SiteTest extends TestCase
         $response->assertSee('Rooms &amp; Suites', false);
         $response->assertSee('Amenities &amp; Facilities', false);
         $response->assertSee('135/23, 123/15-16 Rat-U-Thit 200 Pee Road', false);
+    }
+
+    public function test_hotel_sidebar_shows_compact_nearest_beach_and_airport_facts(): void
+    {
+        $response = $this->getPage('/hotels-phuket/the-surin-phuket/');
+
+        $response->assertOk();
+        $response->assertSee('Pansea Beach · beachfront', false);
+        $response->assertSee('25 min drive · 15 km', false);
+        $response->assertSee('title="Pansea Beach — Direct beachfront access on Pansea Beach; Surin Beach is about 200 m away."', false);
+
+        // Legacy rows stored a beach content ID; the sidebar resolves it to the beach name.
+        $response = $this->getPage('/hotels-phuket/royal-palace/');
+
+        $response->assertOk();
+        $response->assertSee('Patong Beach · 9 min walk', false);
+    }
+
+    public function test_hotel_cards_resolve_legacy_nearest_beach_ids_to_names(): void
+    {
+        $response = $this->getPage('/hotels-phuket/');
+
+        $response->assertOk();
+        $response->assertSee('Patong Beach', false);
+        $response->assertDontSee('aria-hidden="true"></i>73', false);
     }
 
     public function test_restaurant_guide_page_uses_custom_fields(): void

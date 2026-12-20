@@ -8,7 +8,9 @@ use App\Models\Content;
 use App\Models\FormSubmission;
 use App\Models\Media;
 use App\Models\Redirect;
+use App\Models\Review;
 use App\Models\Term;
+use App\Models\User;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -34,18 +36,28 @@ class DashboardController extends Controller
 
         $recentSubmissions = FormSubmission::query()->latest()->limit(5)->get();
 
+        $totalContent = (int) $totalByType->sum();
+        $publishedTotal = (int) $publishedByType->sum();
+
         $libraryStats = [
-            ['label' => 'Ad orders', 'value' => AdOrder::query()->count(), 'icon' => 'fa-receipt', 'url' => route('admin.advertise.orders.index')],
             ['label' => 'Media files', 'value' => Media::query()->count(), 'icon' => 'fa-images', 'url' => route('admin.media.index')],
             ['label' => 'Terms', 'value' => Term::query()->count(), 'icon' => 'fa-tags', 'url' => route('admin.terms.index')],
             ['label' => 'Redirects', 'value' => Redirect::query()->count(), 'icon' => 'fa-arrows-turn-right', 'url' => route('admin.redirects.index')],
-            ['label' => 'Messages', 'value' => FormSubmission::query()->count(), 'icon' => 'fa-inbox', 'url' => route('admin.submissions.index')],
+            ['label' => 'Reviews', 'value' => Review::query()->count(), 'icon' => 'fa-star', 'url' => route('admin.reviews.index')],
+            ['label' => 'Ad orders', 'value' => AdOrder::query()->count(), 'icon' => 'fa-receipt', 'url' => route('admin.advertise.orders.index')],
         ];
 
         return view('admin.dashboard', [
             'types' => Content::TYPE_LABELS,
             'totalByType' => $totalByType,
             'publishedByType' => $publishedByType,
+            'totalContent' => $totalContent,
+            'publishedTotal' => $publishedTotal,
+            'draftsTotal' => max(0, $totalContent - $publishedTotal),
+            'messagesCount' => FormSubmission::query()->count(),
+            'pendingOrders' => AdOrder::query()->where('status', 'pending')->count(),
+            'membersCount' => User::query()->where('is_admin', false)->where('is_author', false)->count(),
+            'pendingReviews' => Review::query()->pending()->count(),
             'recentContent' => $recentContent,
             'recentSubmissions' => $recentSubmissions,
             'libraryStats' => $libraryStats,

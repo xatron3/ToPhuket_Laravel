@@ -35,17 +35,18 @@ class ContentWriter
      * @param  array<string, mixed>  $metaInput
      * @param  array<int, array{question?: ?string, answer?: ?string}>  $faqRows
      * @param  array<int, int|string>  $termIds
+     * @param  bool  $autoPublishDate  Fill in a missing publish date for published entries (admin form saves); content pushes pass false so the live copy mirrors the pushed payload exactly.
      */
-    public function save(Content $content, array $attributes, array $metaInput, array $faqRows, array $termIds): Content
+    public function save(Content $content, array $attributes, array $metaInput, array $faqRows, array $termIds, bool $autoPublishDate = true): Content
     {
-        return DB::transaction(function () use ($content, $attributes, $metaInput, $faqRows, $termIds): Content {
+        return DB::transaction(function () use ($content, $attributes, $metaInput, $faqRows, $termIds, $autoPublishDate): Content {
             $content->fill($attributes);
 
             if (trim((string) $content->slug) === '') {
                 $content->slug = $this->uniqueSlug((string) $content->type, (string) $content->title, $content->id);
             }
 
-            if ($content->status === 'publish' && ! $content->published_at) {
+            if ($autoPublishDate && $content->status === 'publish' && ! $content->published_at) {
                 $content->published_at = now();
             }
 
@@ -228,16 +229,21 @@ class ContentWriter
         }
 
         if ($relation === 'user') {
-            return User::query()->whereIn('id', $ids)->pluck('id')->map(static fn ($id) => (int) $id)->all();
+            $existing = User::query()->whereIn('id', $ids)->pluck('id')->map(static fn ($id) => (int) $id)->all();
+        } else {
+            $query = Content::query()->whereIn('id', $ids);
+
+            if ($relation !== 'city') {
+                $query->where('type', $relation);
+            }
+
+            $existing = $query->pluck('id')->map(static fn ($id) => (int) $id)->all();
         }
 
-        $query = Content::query()->whereIn('id', $ids);
-
-        if ($relation !== 'city') {
-            $query->where('type', $relation);
-        }
-
-        return $query->pluck('id')->map(static fn ($id) => (int) $id)->all();
+        // Keep the submitted order: the order chosen on the dev site decides
+        // how the live site lists these relations, and the content push
+        // fingerprint compares the relation order as stored.
+        return array_values(array_intersect($ids, $existing));
     }
 
     /**

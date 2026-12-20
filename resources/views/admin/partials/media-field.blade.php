@@ -14,14 +14,16 @@
                 <i class="fa-regular fa-image text-lg" aria-hidden="true"></i>
             @endif
         </div>
-        <div class="flex flex-wrap gap-2">
-            <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-4 py-2 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50" data-media-choose>
-                <i class="fa-solid fa-images text-[11px]" aria-hidden="true"></i> Choose image
-            </button>
-            <button type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-card text-xs font-medium text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" data-media-clear>
-                Remove
-            </button>
+        <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap gap-2">
+                <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50" data-media-choose>
+                    <i class="fa-solid fa-images text-[11px]" aria-hidden="true"></i> Choose image
+                </button>
+                <button type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-card text-xs font-medium text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" data-media-clear>
+                    Remove
+                </button>
+            </div>
+            <p class="mt-1.5 truncate text-xs text-slate-500" data-media-caption>{{ $media?->title }}</p>
         </div>
     </div>
-    <p class="mt-2 truncate text-xs text-slate-500" data-media-caption>{{ $media?->title }}</p>
 </div>

@@ -71,4 +71,75 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Leaflet maps rendered by the <x-map> component.
     initMaps();
+
+    // Star rating picker: highlight every star up to the selected/hovered one.
+    document.querySelectorAll('[data-star-rating]').forEach((group) => {
+        const inputs = Array.from(group.querySelectorAll('input[type="radio"]'));
+        const stars = Array.from(group.querySelectorAll('[data-star-value]'));
+        const label = group.querySelector('[data-rating-label]');
+        let ratingLabels = {};
+
+        try {
+            ratingLabels = JSON.parse(group.getAttribute('data-rating-labels') || '{}');
+        } catch (error) {
+            ratingLabels = {};
+        }
+
+        const apply = (value) => {
+            stars.forEach((star) => {
+                star.classList.toggle('is-active', Number(star.getAttribute('data-star-value')) <= value);
+            });
+        };
+
+        const setLabel = (value, withWord = false) => {
+            if (!label) return;
+            if (value > 0) {
+                label.textContent = value + ' / 5' + (withWord && ratingLabels[value] ? ' · ' + ratingLabels[value] : '');
+            } else {
+                label.textContent = 'Tap a star to rate';
+            }
+        };
+
+        const checkedValue = () => {
+            const checked = inputs.find((input) => input.checked);
+            return checked ? Number(checked.value) : 0;
+        };
+
+        inputs.forEach((input) => {
+            input.addEventListener('change', () => {
+                apply(Number(input.value));
+                setLabel(Number(input.value), true);
+            });
+
+            const labelEl = input.closest('label');
+            if (labelEl) {
+                labelEl.addEventListener('mouseenter', () => apply(Number(input.value)));
+                labelEl.addEventListener('mouseleave', () => apply(checkedValue()));
+            }
+        });
+    });
+
+    // Print buttons on trip plans and shared trips.
+    document.querySelectorAll('[data-print]').forEach((button) => {
+        button.addEventListener('click', () => window.print());
+    });
+
+    // Copy-to-clipboard buttons (share links).
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const text = button.getAttribute('data-copy');
+            if (!text) return;
+
+            try {
+                await navigator.clipboard.writeText(text);
+                const original = button.innerHTML;
+                button.textContent = 'Copied!';
+                window.setTimeout(() => {
+                    button.innerHTML = original;
+                }, 1800);
+            } catch (error) {
+                window.prompt('Copy this link:', text);
+            }
+        });
+    });
 });

@@ -117,6 +117,10 @@ class SitemapController extends Controller
             ]);
         }
 
+        if ($type === 'page') {
+            $urls[] = ['loc' => Site::url('/trip-planner/'), 'lastmod' => null];
+        }
+
         return response()
             ->view('sitemaps.urlset', ['urls' => $urls])
             ->header('Content-Type', 'application/xml; charset=UTF-8');

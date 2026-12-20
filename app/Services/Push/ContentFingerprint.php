@@ -45,10 +45,94 @@ class ContentFingerprint
     }
 
     /**
+     * Per-field fingerprints of a payload, keyed by a stable part name
+     * ("title", "meta.address", "faqs", ...). Both sites compute the same part
+     * names, so comparing them shows which fields changed without sending the
+     * full payload back and forth.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, string>
+     */
+    public function parts(array $payload): array
+    {
+        $parts = [
+            'type' => $this->partValue($payload['type'] ?? null),
+            'slug' => $this->partValue($payload['slug'] ?? null),
+            'title' => $this->partValue($payload['title'] ?? null),
+            'status' => $this->partValue($payload['status'] ?? null),
+            'excerpt' => $this->partValue($payload['excerpt'] ?? null),
+            'content' => $this->partValue($payload['content'] ?? null),
+            'view' => $this->partValue($payload['view'] ?? null),
+            'menu_order' => $this->partValue((int) ($payload['menu_order'] ?? 0)),
+            'published_at' => $this->partValue($payload['published_at'] ?? null),
+            'seo_title' => $this->partValue($payload['seo_title'] ?? null),
+            'seo_description' => $this->partValue($payload['seo_description'] ?? null),
+            'canonical_url' => $this->partValue($payload['canonical_url'] ?? null),
+            'robots' => $this->partValue([
+                (bool) ($payload['robots_noindex'] ?? false),
+                (bool) ($payload['robots_nofollow'] ?? false),
+            ]),
+            'author' => $this->partValue(is_array($payload['author'] ?? null) ? ($payload['author']['email'] ?? null) : null),
+            'featured_image' => $this->partValue($payload['featured_image'] ?? null),
+            'faqs' => $this->partValue($payload['faqs'] ?? []),
+            'terms' => $this->partValue($payload['terms'] ?? []),
+        ];
+
+        foreach ((array) ($payload['meta'] ?? []) as $name => $value) {
+            $parts['meta.'.$name] = $this->partValue($value);
+        }
+
+        return $parts;
+    }
+
+    /**
+     * Part names whose local fingerprint differs from the live fingerprint, in
+     * payload order (meta fields last).
+     *
+     * @param  array<string, string>  $localParts
+     * @param  array<string, string>  $remoteParts
+     * @return array<int, string>
+     */
+    public function changes(array $localParts, array $remoteParts): array
+    {
+        $keys = array_values(array_unique(array_merge(array_keys($localParts), array_keys($remoteParts))));
+        $changes = [];
+
+        foreach ($keys as $key) {
+            if (($localParts[$key] ?? null) !== ($remoteParts[$key] ?? null)) {
+                $changes[] = $key;
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
      * Fingerprint of a content entry as it currently exists on this site.
      */
     public function forContent(Content $content): string
     {
         return $this->hash($this->payload->content($content)['payload']);
+    }
+
+    /**
+     * Fingerprint hash and per-field parts of a content entry as it currently
+     * exists on this site.
+     *
+     * @return array{hash: string, parts: array<string, string>}
+     */
+    public function forContentWithParts(Content $content): array
+    {
+        $payload = $this->payload->content($content)['payload'];
+
+        return [
+            'hash' => $this->hash($payload),
+            'parts' => $this->parts($payload),
+        ];
+    }
+
+    private function partValue(mixed $value): string
+    {
+        return sha1((string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 }

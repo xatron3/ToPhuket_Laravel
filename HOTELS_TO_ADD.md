@@ -14,16 +14,16 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [x] **4. Burasari Phuket** — ★★★★ · Resort — Thai-style resort on the quieter edge of Patong Beach. (added)
 - [x] **5. Crest Resort & Pool Villas** — ★★★★★ · Resort — Hillside resort with pool villas overlooking Patong Bay. (added)
 - [x] **6. Diamond Cliff Resort & Spa** — ★★★★★ · Resort — Large hillside resort at the northern end of Patong Beach. (added)
-- [ ] **7. DoubleTree by Hilton Phuket Banthai Resort** — ★★★★ · Resort — Beachfront resort directly on Patong Beach.
+- [x] **7. DoubleTree by Hilton Phuket Banthai Resort** — ★★★★ · Resort — Beachfront resort directly on Patong Beach. (added)
 - [ ] **8. Four Points by Sheraton Phuket Patong Beach Resort** — ★★★★ · Resort — Marriott beachfront resort on Patong Beach.
 - [ ] **9. Grand Mercure Phuket Patong** — ★★★★ · Hotel — Central Patong hotel with a rooftop pool.
-- [ ] **10. Holiday Inn Resort Phuket** — ★★★★ · Resort — Family-friendly beachside resort in the quiet south of Patong.
+- [x] **10. Holiday Inn Resort Phuket** — ★★★★ · Resort — Family-friendly beachside resort in the quiet south of Patong. (added)
 - [ ] **11. Holiday Inn Express Phuket Patong Beach Central** — ★★★ · Hotel — Value hotel a short walk from Patong Beach and shopping.
 - [ ] **12. Impiana Resort Patong** — ★★★★ · Resort — Beachfront resort with pool, spa and direct sand access.
-- [ ] **13. La Flora Resort Patong** — ★★★★ · Resort — Beachfront boutique resort with private pool access.
+- [x] **13. La Flora Resort Patong** — ★★★★ · Resort — Beachfront boutique resort with private pool access. (added)
 - [ ] **14. Millennium Resort Patong Phuket** — ★★★★ · Resort — Central Patong resort beside Jungceylon shopping centre.
 - [ ] **15. Movenpick Myth Hotel Patong** — ★★★★★ · Hotel — Newer upscale hotel near Patong Beach with rooftop pool.
-- [ ] **16. Novotel Phuket Resort** — ★★★★ · Resort — Hillside resort above Patong Bay with pools and sea views.
+- [x] **16. Novotel Phuket Resort** — ★★★★ · Resort — Hillside resort above Patong Bay with pools and sea views. (added)
 - [ ] **17. Novotel Phuket Vintage Park Resort** — ★★★★ · Resort — Family resort near Jungceylon and Patong Beach.
 - [ ] **18. Phuket Graceland Resort & Spa** — ★★★★ · Resort — Large resort a short walk from Patong Beach.
 - [ ] **19. Phuket Marriott Resort & Spa, Merlin Beach** — ★★★★★ · Resort — Private Merlin Beach cove south of Patong.
@@ -60,7 +60,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Karon
 
-- [ ] **50. Avista Grande Phuket Karon** — ★★★★ · Resort — Hillside resort with sea views above Karon Beach.
+- [x] **50. Avista Grande Phuket Karon** — ★★★★ · Resort — Hillside resort with sea views above Karon Beach. (added)
 - [ ] **51. Centara Grand Beach Resort Phuket** — ★★★★★ · Resort — Beachfront resort at the north end of Karon Beach.
 - [ ] **52. Hilton Phuket Arcadia Resort & Spa** — ★★★★★ · Resort — Large beachfront resort with extensive gardens and pools.
 - [ ] **53. Horizon Karon Beach Resort & Spa** — ★★★★ · Resort — Resort directly across the road from Karon Beach.
@@ -81,9 +81,9 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 ## Kata & Kata Noi
 
 - [ ] **67. Kata Rocks** — ★★★★★ · Resort — Luxury pool villas overlooking Kata Beach.
-- [ ] **68. The Boathouse Phuket** — ★★★★★ · Boutique — Boutique beachfront hotel in Kata with a well-known restaurant.
+- [x] **68. The Boathouse Phuket** — ★★★★★ · Boutique — Boutique beachfront hotel in Kata with a well-known restaurant. (added)
 - [ ] **69. The Shore at Katathani** — ★★★★★ · Resort — Adults-only pool villas at Kata Noi.
-- [ ] **70. Katathani Phuket Beach Resort** — ★★★★★ · Resort — Large beachfront resort at Kata Noi.
+- [x] **70. Katathani Phuket Beach Resort** — ★★★★★ · Resort — Large beachfront resort at Kata Noi. (added)
 - [ ] **71. Mom Tri's Villa Royale** — ★★★★★ · Boutique — Boutique resort on the headland at Kata Noi.
 - [ ] **72. Malisa Villa Suites** — ★★★★ · Resort — Private pool villas in central Kata.
 - [ ] **73. Sawasdee Village** — ★★★★ · Resort — Thai-style resort with ornate gardens and pool in Kata.
@@ -111,7 +111,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **92. Hyatt Regency Phuket Resort** — ★★★★★ · Resort — Hillside resort overlooking Kamala Bay.
 - [ ] **93. Sunwing Kamala Beach** — ★★★★ · Resort — Family resort on Kamala Beach.
 - [ ] **94. Novotel Phuket Kamala Beach** — ★★★★ · Resort — Beachfront resort in Kamala.
-- [ ] **95. Keemala** — ★★★★★ · Resort — Luxury treehouse-style pool villas in the Kamala hills.
+- [x] **95. Keemala** — ★★★★★ · Resort — Luxury treehouse-style pool villas in the Kamala hills. (added)
 - [ ] **96. Ayara Kamala Resort & Spa** — ★★★★★ · Resort — Hillside pool villa resort in Kamala.
 - [ ] **97. Cape Sienna Phuket Gourmet Hotel & Villas** — ★★★★ · Resort — Sea-view hotel and villas in Kamala.
 - [ ] **98. The Bell Pool Villa Resort Phuket** — ★★★★ · Resort — Private pool villas in Kamala.
@@ -121,7 +121,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Surin
 
-- [ ] **102. The Surin Phuket** — ★★★★★ · Resort — Beachfront luxury resort on Surin Beach.
+- [x] **102. The Surin Phuket** — ★★★★★ · Resort — Beachfront luxury resort on Surin Beach. (added)
 - [ ] **103. Amanpuri** — ★★★★★ · Resort — Iconic luxury resort on the headland at Surin Beach.
 - [ ] **104. Twinpalms Phuket** — ★★★★★ · Resort — Beachfront design resort on Surin Beach.
 - [ ] **105. The Chava Resort** — ★★★★ · Resort — Modern resort a short walk from Surin Beach.
@@ -134,7 +134,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **109. Dusit Thani Laguna Phuket** — ★★★★★ · Resort — Beachfront resort in the Laguna Bang Tao complex.
 - [ ] **110. Angsana Laguna Phuket** — ★★★★★ · Resort — Beachfront resort in Laguna Bang Tao.
 - [ ] **111. SAii Laguna Phuket** — ★★★★★ · Resort — Beachfront resort in Laguna Bang Tao.
-- [ ] **112. Banyan Tree Phuket** — ★★★★★ · Resort — Luxury private pool villas in Laguna Bang Tao.
+- [x] **112. Banyan Tree Phuket** — ★★★★★ · Resort — Luxury private pool villas in Laguna Bang Tao. (added)
 - [ ] **113. The Pavilions Phuket** — ★★★★★ · Resort — Private pool villas on the hillside between Bang Tao and Layan.
 - [ ] **114. Anantara Layan Phuket Resort** — ★★★★★ · Resort — Luxury resort at Layan Beach.
 - [ ] **115. Sunwing Bangtao Beach** — ★★★★ · Resort — Family resort on Bang Tao Beach.
@@ -170,12 +170,12 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Phuket Town
 
-- [ ] **142. Novotel Phuket Phokeethra** — ★★★★★ · Hotel — Modern hotel in central Phuket Town.
+- [x] **142. Novotel Phuket Phokeethra** — ★★★★★ · Hotel — Modern hotel in central Phuket Town. (added)
 - [ ] **143. Courtyard by Marriott Phuket Town** — ★★★★ · Hotel — Modern hotel in Phuket Town.
 - [ ] **144. Ramada Plaza by Wyndham Chao Fah Phuket** — ★★★★ · Hotel — Business hotel in Phuket Town.
 - [ ] **145. ibis Styles Phuket City** — ★★★ · Hotel — Budget hotel in Phuket Town.
 - [ ] **146. Blu Monkey Hub & Hotel Phuket** — ★★★ · Hotel — Stylish budget hotel in Phuket Town.
-- [ ] **147. The Memory at On On Hotel** — ★★★ · Boutique — Heritage boutique hotel in Phuket Old Town.
+- [x] **147. The Memory at On On Hotel** — ★★★ · Boutique — Heritage boutique hotel in Phuket Old Town. (added)
 - [ ] **148. Royal Phuket City Hotel** — ★★★★ · Hotel — City hotel in central Phuket Town.
 - [ ] **149. Phuket Merlin Hotel** — ★★★ · Hotel — Classic hotel in Phuket Town.
 - [ ] **150. Pearl Hotel Phuket** — ★★★ · Hotel — City hotel in Phuket Town.
@@ -206,7 +206,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Cape Panwa, Ao Yon & Wichit
 
-- [ ] **169. Sri Panwa Phuket** — ★★★★★ · Resort — Luxury private pool villas at Cape Panwa.
+- [x] **169. Sri Panwa Phuket** — ★★★★★ · Resort — Luxury private pool villas at Cape Panwa. (added)
 - [ ] **170. Amatara Welleisure Resort** — ★★★★★ · Resort — Wellness resort at Cape Panwa.
 - [ ] **171. Pullman Phuket Panwa Beach Resort** — ★★★★★ · Resort — Beachfront resort at Cape Panwa.
 - [ ] **172. Cape Panwa Hotel** — ★★★★ · Resort — Classic beachfront hotel at Cape Panwa.
@@ -232,5 +232,5 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Chalong
 
-- [ ] **186. Villa Zolitude Resort & Spa** — ★★★★★ · Resort — Private pool villas in the Chalong hills.
+- [x] **186. Villa Zolitude Resort & Spa** — ★★★★★ · Resort — Private pool villas in the Chalong hills. (added)
 

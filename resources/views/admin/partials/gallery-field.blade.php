@@ -4,8 +4,8 @@
 
 <div class="rounded-xl border border-slate-200 bg-white p-3" data-gallery-field>
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-xs text-slate-500">Select several images at once in the media library, then reorder them with the arrows.</p>
-        <button type="button" id="{{ $id ?? '' }}" class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-4 py-2 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50" data-gallery-choose>
+        <p class="text-xs text-slate-500">Pick several images at once, then reorder them with the arrows.</p>
+        <button type="button" id="{{ $id ?? '' }}" class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50" data-gallery-choose>
             <i class="fa-solid fa-images text-[11px]" aria-hidden="true"></i> Add images
         </button>
     </div>

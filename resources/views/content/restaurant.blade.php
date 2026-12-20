@@ -56,6 +56,7 @@
                         <span class="rounded-full bg-emerald-400/20 px-3 py-1 font-ui text-xs font-semibold text-emerald-100">Halal</span>
                     @endif
                 </div>
+                @include('partials.favorite-button')
             </x-container>
         </section>
 
@@ -103,6 +104,8 @@
                     @include('partials.faqs', ['faqs' => $content->faqs])
 
                     @include('partials.author-box', ['author' => $content->author])
+
+                    @include('partials.reviews')
                 </div>
 
                 <aside class="space-y-5 lg:sticky lg:top-36 lg:self-start">

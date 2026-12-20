@@ -34,6 +34,7 @@
                         @endforeach
                     </div>
                 @endif
+                @include('partials.favorite-button')
             </x-container>
         </section>
 
@@ -134,6 +135,8 @@
                     @include('partials.faqs', ['faqs' => $content->faqs])
 
                     @include('partials.author-box', ['author' => $content->author])
+
+                    @include('partials.reviews')
                 </div>
 
                 <aside class="space-y-5 lg:sticky lg:top-36 lg:self-start">
@@ -171,6 +174,11 @@
                         </div>
                     </div>
 
+                    @include('partials.planner-cta', [
+                        'baseCity' => $content,
+                        'headline' => 'Plan a trip to '.$content->title,
+                        'text' => 'Build a day-by-day trip plan based in '.$content->title.' with beaches, restaurants and things to do nearby.',
+                    ])
                     @if($content->hasCoordinates())
                         <x-map
                             :lat="$content->latitude()"

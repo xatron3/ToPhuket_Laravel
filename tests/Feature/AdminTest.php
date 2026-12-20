@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdBanner;
+use App\Models\AdOrder;
 use App\Models\Content;
+use App\Models\FormSubmission;
 use App\Models\Hotel;
 use App\Models\Media;
 use App\Models\Redirect;
@@ -530,5 +533,82 @@ class AdminTest extends TestCase
             ->assertJsonValidationErrors('file');
 
         @unlink($path);
+    }
+
+    public function test_every_admin_page_renders(): void
+    {
+        $this->actingAs($this->admin());
+
+        $submission = FormSubmission::query()->create([
+            'name' => 'Smoke Sender',
+            'email' => 'smoke@example.com',
+            'message' => 'Hello from the admin smoke test.',
+            'source' => 'contact-form',
+        ]);
+
+        $term = Term::query()->firstOrFail();
+        $redirect = Redirect::query()->firstOrFail();
+        $user = User::query()->firstOrFail();
+        $media = Media::query()->firstOrFail();
+        $content = Content::query()->firstOrFail();
+
+        $urls = [
+            route('admin.dashboard'),
+            route('admin.contents.index', $content->type),
+            route('admin.contents.create', $content->type),
+            route('admin.contents.edit', [$content->type, $content->id]),
+            route('admin.media.index'),
+            route('admin.media.edit', $media->id),
+            route('admin.terms.index'),
+            route('admin.terms.create'),
+            route('admin.terms.edit', $term->id),
+            route('admin.redirects.index'),
+            route('admin.redirects.create'),
+            route('admin.redirects.edit', $redirect->id),
+            route('admin.submissions.index'),
+            route('admin.submissions.show', $submission->id),
+            route('admin.reviews.index'),
+            route('admin.reviews.google.index'),
+            route('admin.users.index'),
+            route('admin.users.create'),
+            route('admin.users.edit', $user->id),
+            route('admin.profile.edit'),
+            route('admin.settings.edit'),
+            route('admin.monthly-guide.edit'),
+            route('admin.hotels.import'),
+            route('admin.push.index'),
+            route('admin.advertise.orders.index'),
+            route('admin.advertise.banners.index'),
+            route('admin.advertise.products.index'),
+            route('admin.affiliate.index'),
+        ];
+
+        $order = AdOrder::query()->first();
+        $banner = AdBanner::query()->first();
+
+        if ($order) {
+            $urls[] = route('admin.advertise.orders.show', $order->id);
+        }
+
+        if ($banner) {
+            $urls[] = route('admin.advertise.banners.edit', $banner->id);
+        }
+
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        // Repeater, nav and form hooks the admin JavaScript depends on.
+        $this->get(route('admin.contents.edit', [$content->type, $content->id]))
+            ->assertOk()
+            ->assertSee('data-repeater', false)
+            ->assertSee('data-repeater-add', false)
+            ->assertSee('data-dirty-guard', false);
+
+        $this->get(route('admin.settings.edit'))
+            ->assertOk()
+            ->assertSee('data-repeater', false)
+            ->assertSee('data-repeater-rows', false)
+            ->assertSee('data-save-bar', false);
     }
 }

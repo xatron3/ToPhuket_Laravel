@@ -123,24 +123,17 @@ class ContentReceiver
         $author = is_array($data['author'] ?? null) ? $data['author'] : null;
         $authorEmail = $this->nullableString($author['email'] ?? null);
 
-        if ($authorEmail !== null) {
-            $authorId = User::query()->where('email', $authorEmail)->value('id');
-
-            if ($authorId !== null) {
-                $attributes['author_id'] = (int) $authorId;
-            } else {
-                $warnings[] = 'Author not found on the live site: '.$authorEmail;
-            }
-        } elseif ($content->author_id !== null) {
-            $attributes['author_id'] = (int) $content->author_id;
-        }
+        $attributes['author_id'] = $authorEmail === null
+            ? null
+            : $this->authorId($authorEmail, $this->nullableString($author['name'] ?? null), $warnings);
 
         $saved = $this->writer->save(
             $content,
             $attributes,
             $this->metaInput($content, $data['meta'] ?? [], $warnings),
             $this->faqRows($data['faqs'] ?? []),
-            $this->termIds($data['terms'] ?? [])
+            $this->termIds($data['terms'] ?? []),
+            false
         );
 
         return [
@@ -148,6 +141,32 @@ class ContentReceiver
             'created' => $created,
             'warnings' => array_values(array_unique($warnings)),
         ];
+    }
+
+    /**
+     * Resolve the live user for the author email in the payload. A missing
+     * author user is created so the live copy keeps the same author (and
+     * fingerprint) as the pushing site.
+     *
+     * @param  array<int, string>  $warnings
+     */
+    private function authorId(string $email, ?string $name, array &$warnings): int
+    {
+        $id = User::query()->where('email', $email)->value('id');
+
+        if ($id !== null) {
+            return (int) $id;
+        }
+
+        $user = User::query()->create([
+            'name' => $name ?? Str::before($email, '@'),
+            'email' => $email,
+            'password' => Str::password(32),
+        ]);
+
+        $warnings[] = 'Author created on the live site: '.$email;
+
+        return (int) $user->id;
     }
 
     /**

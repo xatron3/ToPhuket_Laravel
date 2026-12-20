@@ -7,7 +7,7 @@
     $labelClass = 'mb-1 block font-ui text-[10px] font-semibold uppercase tracking-wider text-slate-500';
 @endphp
 
-<div class="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-[130px_minmax(0,1.4fr)_140px_minmax(0,1fr)_auto]" data-repeater-row>
+<div class="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:grid-cols-[130px_minmax(0,1.4fr)_140px_minmax(0,1fr)_auto]" data-repeater-row>
     <div>
         <label class="{{ $labelClass }}" for="highlight-month-{{ $index }}">Month</label>
         <select id="highlight-month-{{ $index }}" name="highlights[{{ $index }}][month]" class="{{ $selectClass }}">

@@ -264,6 +264,103 @@ class SeoBuilder
         return $seo;
     }
 
+    /**
+     * Simple utility page in the member area (sign in, account, favorites).
+     * These pages are never indexed.
+     */
+    public static function simple(string $title, string $description = '', string $path = '/', string $robots = 'noindex, follow'): self
+    {
+        $seo = new self;
+        $seo->type = 'account';
+        $seo->title = $title.' '.config('site.title_separator', '-').' '.Site::name();
+        $seo->description = $description !== '' ? $description : Site::tagline();
+        $seo->canonical = Site::url($path);
+        $seo->robots = $robots;
+        $seo->ogType = 'website';
+        $seo->ogTitle = $seo->title;
+        $seo->ogDescription = $seo->description;
+        $seo->ogImage = $seo->defaultImage();
+        $seo->breadcrumbs = [
+            ['label' => 'Home', 'url' => '/'],
+            ['label' => $title, 'url' => null],
+        ];
+
+        return $seo;
+    }
+
+    /**
+     * Public trip planner page with WebApplication and FAQ structured data.
+     */
+    public static function planner(): self
+    {
+        $seo = new self;
+        $seo->type = 'planner';
+        $seo->title = $seo->template('Phuket Trip Planner — Free Day-by-Day Trip Plan Builder %%sep%% %%sitename%%');
+        $seo->description = 'Plan your perfect Phuket trip in minutes. Tell us who is travelling, your travel style and interests, and get a free day-by-day trip plan with beaches, activities, restaurants, nightlife, hotels and local guides.';
+        $seo->canonical = Site::url('/trip-planner/');
+        $seo->robots = 'index, follow';
+        $seo->ogType = 'website';
+        $seo->ogTitle = $seo->title;
+        $seo->ogDescription = $seo->description;
+        $seo->ogImage = $seo->defaultImage();
+        $seo->breadcrumbs = [
+            ['label' => 'Home', 'url' => '/'],
+            ['label' => 'Trip planner', 'url' => null],
+        ];
+
+        $faqs = (array) config('trips.faqs', []);
+        $nodes = [
+            $seo->websiteNode(),
+            $seo->organizationNode(),
+            [
+                '@type' => 'WebPage',
+                '@id' => $seo->canonical.'#webpage',
+                'url' => $seo->canonical,
+                'name' => $seo->title,
+                'description' => $seo->description,
+                'isPartOf' => ['@id' => Site::url('/').'#website'],
+                'inLanguage' => 'en-US',
+                'breadcrumb' => ['@id' => $seo->canonical.'#breadcrumb'],
+            ],
+            [
+                '@type' => 'WebApplication',
+                '@id' => $seo->canonical.'#planner',
+                'name' => 'ToPhuket Trip Planner',
+                'url' => $seo->canonical,
+                'applicationCategory' => 'TravelApplication',
+                'operatingSystem' => 'All',
+                'description' => $seo->description,
+                'isPartOf' => ['@id' => $seo->canonical.'#webpage'],
+                'offers' => [
+                    '@type' => 'Offer',
+                    'price' => '0',
+                    'priceCurrency' => 'USD',
+                ],
+                'publisher' => ['@id' => Site::url('/').'#organization'],
+            ],
+            $seo->breadcrumbNode(),
+        ];
+
+        if ($faqs !== []) {
+            $nodes[] = [
+                '@type' => 'FAQPage',
+                '@id' => $seo->canonical.'#faq',
+                'mainEntity' => array_map(static fn (array $faq): array => [
+                    '@type' => 'Question',
+                    'name' => (string) $faq['question'],
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => (string) $faq['answer'],
+                    ],
+                ], $faqs),
+            ];
+        }
+
+        $seo->schema = $seo->graph($nodes);
+
+        return $seo;
+    }
+
     public static function search(string $query): self
     {
         $seo = new self;

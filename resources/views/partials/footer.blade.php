@@ -9,6 +9,9 @@
     if (! collect($quickLinks)->contains(fn ($link) => ($link['url'] ?? '') === '/advertise/')) {
         $quickLinks[] = ['label' => 'Advertise', 'url' => '/advertise/'];
     }
+    if (! collect($quickLinks)->contains(fn ($link) => ($link['url'] ?? '') === '/trip-planner/')) {
+        $quickLinks[] = ['label' => 'Trip Planner', 'url' => '/trip-planner/'];
+    }
 @endphp
 
 <footer class="site-footer bg-gray-900 text-sm text-gray-400">

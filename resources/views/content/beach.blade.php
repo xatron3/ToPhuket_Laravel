@@ -38,6 +38,7 @@
                         <span class="rounded-full bg-white/10 px-3 py-1 font-ui text-xs font-semibold text-white">{{ $activities->count() }} {{ \Illuminate\Support\Str::plural('activity', $activities->count()) }} nearby</span>
                     @endif
                 </div>
+                @include('partials.favorite-button')
             </x-container>
         </section>
 
@@ -67,6 +68,8 @@
                     @include('partials.faqs', ['faqs' => $content->faqs])
 
                     @include('partials.author-box', ['author' => $content->author])
+
+                    @include('partials.reviews')
                 </div>
 
                 <aside class="space-y-5 lg:sticky lg:top-36 lg:self-start">

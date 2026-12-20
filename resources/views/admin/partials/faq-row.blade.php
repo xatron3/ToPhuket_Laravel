@@ -1,5 +1,8 @@
 <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4" data-repeater-row>
-    <div class="flex items-start justify-between gap-3">
+    <div class="flex items-start gap-3">
+        <span class="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 font-ui text-[11px] font-semibold text-brand-700" aria-hidden="true">
+            <i class="fa-solid fa-circle-question"></i>
+        </span>
         <div class="min-w-0 flex-1 space-y-3">
             <div>
                 <label class="mb-1 block font-ui text-[11px] font-semibold uppercase tracking-wider text-slate-500" for="faq-q-{{ $index }}">Question</label>
@@ -16,7 +19,7 @@
                 ])
             </div>
         </div>
-        <button type="button" class="mt-6 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600" data-repeater-remove aria-label="Remove FAQ">
+        <button type="button" class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600" data-repeater-remove aria-label="Remove FAQ">
             <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
         </button>
     </div>

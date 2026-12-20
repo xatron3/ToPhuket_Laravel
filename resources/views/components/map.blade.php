@@ -67,7 +67,7 @@
         'hotel' => 'text-brand-900',
         'restaurant' => 'text-accent',
         'activity' => 'text-emerald-600',
-        'club' => 'text-slate-700',
+        'club' => 'text-purple-600',
         'city' => 'text-sky-600',
     ];
 @endphp

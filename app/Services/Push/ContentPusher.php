@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Http;
  */
 class ContentPusher
 {
+    /**
+     * Entries sent per /api/push/status request (the endpoint accepts up to 200).
+     */
+    private const STATUS_BATCH_SIZE = 100;
+
     public function __construct(
         private readonly PushPayload $payload,
         private readonly ContentFingerprint $fingerprints,
@@ -91,31 +96,68 @@ class ContentPusher
     /**
      * Ask the live site whether the given entries exist there and whether the
      * live copies still match the local fingerprints. Returns entries keyed by
-     * "type:slug", each with status missing / outdated / current.
+     * "type:slug", each with status missing / outdated / current and the names
+     * of the fields that differ for outdated entries.
      *
      * @param  array<int, Content>  $contents
-     * @return array<string, array{status: string, hash: ?string}>
+     * @return array<string, array{status: string, hash: ?string, changes: array<int, string>}>
      */
     public function statuses(array $contents): array
+    {
+        return $this->report($contents)['items'];
+    }
+
+    /**
+     * Like statuses(), but also reports whether the live site returned
+     * per-field change details. A live site running an older version of the
+     * push endpoints only returns the whole-payload hash and omits `changes`.
+     *
+     * @param  array<int, Content>  $contents
+     * @return array{items: array<string, array{status: string, hash: ?string, changes: array<int, string>}>, detailed: bool}
+     */
+    public function report(array $contents): array
+    {
+        $items = [];
+        $detailed = true;
+
+        foreach (array_chunk($contents, self::STATUS_BATCH_SIZE) as $chunk) {
+            $batch = $this->statusBatch($chunk);
+            $items = array_merge($items, $batch['items']);
+            $detailed = $detailed && $batch['detailed'];
+        }
+
+        return ['items' => $items, 'detailed' => $detailed];
+    }
+
+    /**
+     * @param  array<int, Content>  $contents
+     * @return array{items: array<string, array{status: string, hash: ?string, changes: array<int, string>}>, detailed: bool}
+     */
+    private function statusBatch(array $contents): array
     {
         $items = [];
         $wanted = [];
 
         foreach ($contents as $content) {
+            $payload = $this->payload->content($content)['payload'];
+
             $wanted[$content->type.':'.$content->slug] = true;
             $items[] = [
                 'type' => (string) $content->type,
                 'slug' => (string) $content->slug,
-                'hash' => $this->fingerprints->forContent($content),
+                'hash' => $this->fingerprints->hash($payload),
+                'parts' => $this->fingerprints->parts($payload),
             ];
         }
 
         if ($items === []) {
-            return [];
+            return ['items' => [], 'detailed' => true];
         }
 
         $response = $this->client()->post('/api/push/status', ['items' => $items])->throw()->json();
         $statuses = [];
+        $returned = 0;
+        $detailed = true;
 
         foreach ((array) ($response['items'] ?? []) as $item) {
             if (! is_array($item) || ! isset($item['type'], $item['slug'])) {
@@ -128,15 +170,29 @@ class ContentPusher
                 continue;
             }
 
+            $returned++;
+
+            if (! array_key_exists('changes', $item)) {
+                $detailed = false;
+            }
+
             $statuses[$key] = [
                 'status' => in_array($item['status'] ?? '', ['missing', 'outdated', 'current'], true)
                     ? (string) $item['status']
                     : 'outdated',
                 'hash' => isset($item['hash']) ? (string) $item['hash'] : null,
+                'changes' => array_values(array_filter(array_map(
+                    static fn ($change): ?string => is_string($change) && $change !== '' ? $change : null,
+                    (array) ($item['changes'] ?? [])
+                ))),
             ];
         }
 
-        return $statuses;
+        if ($returned === 0) {
+            $detailed = false;
+        }
+
+        return ['items' => $statuses, 'detailed' => $detailed];
     }
 
     private function client(): PendingRequest

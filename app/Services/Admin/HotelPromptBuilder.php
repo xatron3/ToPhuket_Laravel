@@ -87,6 +87,8 @@ class HotelPromptBuilder
             '- meta.hotel_amenities and meta.hotel_best_for: arrays of allowed keys only.',
             '- meta.hotel_price_from: approximate lowest nightly rate in THB as an integer (or null if unknown).',
             '- meta.hotel_nearest_beach: beach name as plain text (e.g. "Kata Beach").',
+            '- meta.hotel_beach_distance: one short line, max ~30 characters (e.g. "3 min walk", "150 m walk", "5 min drive", "Beachfront"). No sentences.',
+            '- meta.hotel_airport_distance: one short line, max ~30 characters (e.g. "45 min drive", "25 min drive · 15 km"). No sentences.',
             '- rooms: up to 4 room types (name is required; description, occupancy, size and price are optional - use "" when unknown). Example price: "฿4,200 / night".',
             '- faqs: 4-6 question/answer pairs. Questions end with "?" and answers are short HTML paragraphs (<p>...</p>).',
             '- seo_title: max ~60 characters. seo_description: ~150 characters, compelling and accurate.',

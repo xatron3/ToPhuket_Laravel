@@ -13,7 +13,7 @@
 <div id="{{ $id }}-field" class="{{ $wide ? 'sm:col-span-2' : '' }}">
     @if($type === 'checkbox')
         <input type="hidden" name="{{ $inputName }}" value="0">
-        <label for="{{ $id }}" class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700">
+        <label for="{{ $id }}" class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-brand-300">
             <input id="{{ $id }}" type="checkbox" name="{{ $inputName }}" value="1" @checked((string) $value === '1') class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
             {{ $field['label'] }}
         </label>
@@ -54,7 +54,7 @@
         @elseif($type === 'relation')
             @php $options = \App\Services\Admin\ContentSchema::relationOptions($field['relation']); @endphp
             @if(! empty($field['multiple']))
-                <input type="search" data-option-filter="{{ $id }}" placeholder="Filter options..." class="mb-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-sans text-sm text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15" autocomplete="off">
+                <input type="search" data-option-filter="{{ $id }}" placeholder="Filter options&hellip;" class="mb-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-sans text-sm text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15" autocomplete="off">
                 <select id="{{ $id }}" name="{{ $inputName }}[]" multiple size="8" class="{{ $inputClass }}">
                     @foreach($options as $optionValue => $optionLabel)
                         <option value="{{ $optionValue }}" @selected(in_array((string) $optionValue, array_map('strval', (array) $value), true))>{{ $optionLabel }}</option>

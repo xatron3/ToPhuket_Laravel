@@ -65,6 +65,44 @@
 
 @layer components {
     /* ----------------------------------------------------------------------
+     | Print styles for trip plans
+     | ------------------------------------------------------------------- */
+    @media print {
+        .site-header,
+        .site-footer,
+        .no-print,
+        [data-no-print] {
+            display: none !important;
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        .shadow-card,
+        .shadow-lift {
+            box-shadow: none !important;
+        }
+
+        .entry-content a,
+        main a {
+            color: inherit !important;
+            text-decoration: none !important;
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+     | Review star rating picker
+     | ------------------------------------------------------------------- */
+    .review-star {
+        @apply inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-base text-slate-300 transition;
+    }
+
+    .review-star.is-active {
+        @apply border-sun bg-sun/10 text-sun;
+    }
+
+    /* ----------------------------------------------------------------------
      | Rich text coming from the database (CMS content)
      | ------------------------------------------------------------------- */
     .entry-content {
@@ -279,7 +317,7 @@
     }
 
     .tophuket-map-pin--club {
-        @apply bg-slate-700;
+        @apply bg-purple-600;
     }
 
     .tophuket-map-pin--city {

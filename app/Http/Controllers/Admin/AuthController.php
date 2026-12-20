@@ -45,6 +45,8 @@ class AuthController extends Controller
             ]);
         }
 
+        $request->user()?->recordLogin($request);
+
         return redirect()->intended(route('admin.dashboard'));
     }
 

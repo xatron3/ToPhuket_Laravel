@@ -5,23 +5,17 @@
     $slugPreview = old('slug', $user->slug ?: 'your-name');
 @endphp
 
-<section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-            <h2 class="font-display text-lg font-bold text-brand-900">Public author profile</h2>
-            <p class="mt-1 text-sm text-slate-500">Shown on the author page, article bylines and Google profile schema.</p>
-        </div>
-        @if($user->exists && $user->profileUrl())
-            <a href="{{ $user->profileUrl() }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-4 py-2 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50">
-                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i> View profile
-            </a>
-        @endif
-    </div>
+<x-admin.card title="Public author profile" description="Shown on the author page, article bylines and Google profile schema." icon="fa-id-badge">
+    @if($user->exists && $user->profileUrl())
+        <x-slot name="actions">
+            <x-admin.button :href="$user->profileUrl()" target="_blank" rel="noopener" variant="secondary" size="sm" icon="fa-arrow-up-right-from-square">View profile</x-admin.button>
+        </x-slot>
+    @endif
 
-    <div class="mt-4 grid gap-5 sm:grid-cols-2">
+    <div class="grid gap-5 sm:grid-cols-2">
         <div>
             <label for="slug" class="{{ $labelClass }}">Profile URL slug</label>
-            <input id="slug" name="slug" type="text" value="{{ old('slug', $user->slug) }}" placeholder="e.g. jane-doe" class="{{ $inputClass }}">
+            <input id="slug" name="slug" type="text" value="{{ old('slug', $user->slug) }}" placeholder="e.g. jane-doe" class="{{ $inputClass }} font-mono text-[13px]">
             <p class="mt-1.5 text-xs text-slate-500">Public URL: <span class="font-mono text-slate-600">/author/{{ $slugPreview }}/</span>. Leave blank to generate from the name.</p>
             @error('slug')<p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
         </div>
@@ -85,4 +79,5 @@
             @endforeach
         </div>
     </div>
-</section>
+</x-admin.card>
+

@@ -8,12 +8,14 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FormSubmissionController;
+use App\Http\Controllers\Admin\GoogleReviewController;
 use App\Http\Controllers\Admin\HotelImportController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MonthlyGuideController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PushController;
 use App\Http\Controllers\Admin\RedirectController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TermController;
 use App\Http\Controllers\Admin\UserController;
@@ -95,6 +97,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('submissions', [FormSubmissionController::class, 'index'])->name('submissions.index');
         Route::get('submissions/{id}', [FormSubmissionController::class, 'show'])->whereNumber('id')->name('submissions.show');
         Route::delete('submissions/{id}', [FormSubmissionController::class, 'destroy'])->whereNumber('id')->name('submissions.destroy');
+
+        /* Reviews: moderation and external Google Places imports */
+        Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
+        Route::get('reviews/google', [GoogleReviewController::class, 'index'])->name('reviews.google.index');
+        Route::post('reviews/google/{content:id}', [GoogleReviewController::class, 'sync'])->whereNumber('content')->name('reviews.google.sync');
+        Route::put('reviews/{id}/status', [ReviewController::class, 'updateStatus'])->whereNumber('id')->name('reviews.status');
+        Route::delete('reviews/{id}', [ReviewController::class, 'destroy'])->whereNumber('id')->name('reviews.destroy');
 
         /* Advertising orders, banners and pricing */
         Route::prefix('advertise')->name('advertise.')->group(function () {

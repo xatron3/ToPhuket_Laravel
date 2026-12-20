@@ -10,6 +10,7 @@ use App\Models\Club;
 use App\Models\Content;
 use App\Models\Hotel;
 use App\Models\Restaurant;
+use App\Models\Review;
 use App\Services\MapService;
 use App\Services\SeoBuilder;
 use App\Support\Ads;
@@ -86,7 +87,7 @@ class ContentController extends Controller
             'seo' => $seo,
             'map' => $this->nearbyMap($content),
             'promoted' => Promotions::isPromoted((int) $content->id),
-        ];
+        ] + $this->memberData($content);
 
         return match ($content->type) {
             'post' => view('content.post', $data + ['related' => $this->relatedPosts($content)]),
@@ -126,6 +127,46 @@ class ContentController extends Controller
             'seo' => $seo,
             'map' => $this->nearbyMap($page),
         ]);
+    }
+
+    /**
+     * Favorite button state and the approved reviews shown on place pages.
+     *
+     * @return array<string, mixed>
+     */
+    protected function memberData(Content $content): array
+    {
+        $user = request()->user();
+
+        $data = [
+            'isFavorited' => false,
+            'favoritesCount' => 0,
+            'reviews' => collect(),
+            'reviewSummary' => ['average' => 0.0, 'count' => 0],
+            'userReview' => null,
+        ];
+
+        if ($content->isFavoritable()) {
+            $data['favoritesCount'] = $content->favorites()->count();
+            $data['isFavorited'] = $user !== null
+                && $content->favorites()->where('user_id', $user->getKey())->exists();
+        }
+
+        if ($content->isReviewable()) {
+            $reviews = $content->approvedReviews()
+                ->with(['user.avatar'])
+                ->orderByDesc('reviewed_at')
+                ->orderByDesc('created_at')
+                ->get();
+
+            $data['reviews'] = $reviews;
+            $data['reviewSummary'] = Review::summary($reviews);
+            $data['userReview'] = $user !== null
+                ? $content->reviews()->where('user_id', $user->getKey())->first()
+                : null;
+        }
+
+        return $data;
     }
 
     /**

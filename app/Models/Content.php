@@ -109,6 +109,45 @@ class Content extends Model
         return $this->hasMany(Faq::class, 'content_id')->orderBy('position');
     }
 
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class, 'content_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'content_id');
+    }
+
+    public function approvedReviews(): HasMany
+    {
+        return $this->reviews()->approved();
+    }
+
+    /**
+     * Places can be saved by members; pages and blog posts cannot.
+     */
+    public function isFavoritable(): bool
+    {
+        return in_array($this->type, (array) config('members.favorite_types', []), true);
+    }
+
+    /**
+     * Places can be reviewed by members.
+     */
+    public function isReviewable(): bool
+    {
+        return in_array($this->type, (array) config('members.review_types', []), true);
+    }
+
+    /**
+     * Google Places ID stored for external review syncing ('' when unset).
+     */
+    public function googlePlaceId(): string
+    {
+        return trim($this->metaString('google_place_id'));
+    }
+
     /**
      * Categories from the already-loaded `terms` relation.
      *
@@ -358,6 +397,29 @@ class Content extends Model
         $type = $this->metaString('hotel_property_type');
 
         return $type ? (config('site.hotel_property_types.'.$type) ?? ucwords(str_replace('_', ' ', $type))) : null;
+    }
+
+    /**
+     * Nearest beach name. Legacy entries stored the beach content ID instead
+     * of the beach name, so numeric values are resolved to the beach title.
+     */
+    public function nearestBeachName(): string
+    {
+        static $beachNames = [];
+
+        $beach = trim($this->metaString('hotel_nearest_beach'));
+
+        if ($beach === '' || ! ctype_digit($beach)) {
+            return $beach;
+        }
+
+        $id = (int) $beach;
+
+        if (! array_key_exists($id, $beachNames)) {
+            $beachNames[$id] = (string) (Beach::query()->whereKey($id)->value('title') ?? '');
+        }
+
+        return $beachNames[$id];
     }
 
     /**

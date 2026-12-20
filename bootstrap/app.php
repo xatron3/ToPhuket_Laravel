@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\NormalizeTrailingSlash;
 use App\Http\Middleware\RedirectLegacy;
+use App\Http\Middleware\TrackMemberActivity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             NormalizeTrailingSlash::class,
+            TrackMemberActivity::class,
         ]);
 
         $middleware->alias([
@@ -34,11 +36,14 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'advertise/stripe/webhook',
         ]);
 
-        // There is no public account area: guests are sent to the admin login
-        // and signed-in admins land on the dashboard.
-        $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));
+        // Admin routes send guests to the admin login; the member area sends
+        // guests to the public sign-in page. Signed-in staff land on the admin
+        // dashboard and members on their account overview.
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('account.login')
+        );
         $middleware->redirectUsersTo(
-            fn (Request $request) => $request->user()?->isAdmin() ? route('admin.dashboard') : '/'
+            fn (Request $request) => $request->user()?->isAdmin() ? route('admin.dashboard') : route('account.index')
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

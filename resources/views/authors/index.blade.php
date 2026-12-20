@@ -20,7 +20,7 @@
                 @include('partials.breadcrumbs', ['items' => $seo->breadcrumbs, 'tone' => 'dark'])
                 <p class="mt-5 font-ui text-xs font-semibold uppercase tracking-[0.18em] text-sand">Our writers</p>
                 <h1 class="mt-2 max-w-4xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">The people behind ToPhuket</h1>
-                <p class="mt-4 max-w-3xl text-[17px] leading-relaxed text-brand-50/90">Every beach, restaurant, hotel and itinerary on this site is researched, written and checked by our local team. Meet the writers and editors who know Phuket first-hand.</p>
+                <p class="mt-4 max-w-3xl text-[17px] leading-relaxed text-brand-50/90">Every beach, restaurant, hotel and trip plan on this site is researched, written and checked by our local team. Meet the writers and editors who know Phuket first-hand.</p>
 
                 <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:max-w-3xl">
                     @foreach($heroStats as $stat)

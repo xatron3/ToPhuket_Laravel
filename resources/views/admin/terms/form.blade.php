@@ -1,6 +1,7 @@
 @extends('admin.layout')
 
 @section('title', $term->exists ? 'Edit term' : 'New term')
+@section('breadcrumb', 'Library / Categories & tags / '.($term->exists ? 'Edit' : 'New'))
 
 @section('content')
     @php
@@ -8,15 +9,18 @@
         $labelClass = 'mb-1.5 block font-ui text-[11px] font-semibold uppercase tracking-wider text-slate-500';
     @endphp
 
-    <form method="POST" action="{{ $action }}" class="mx-auto max-w-2xl space-y-6">
+    <x-admin.page-header :title="$term->exists ? ($term->name ?: 'Edit term') : 'New term'" eyebrow="Categories & tags" :description="$term->exists ? 'Update the term details and archive URL.' : 'Create a term to organise guides and listings.'">
+        <x-admin.button :href="route('admin.terms.index')" variant="secondary" size="sm" icon="fa-arrow-left">All terms</x-admin.button>
+    </x-admin.page-header>
+
+    <form method="POST" action="{{ $action }}" class="mx-auto max-w-2xl space-y-6" data-dirty-guard>
         @csrf
         @if($term->exists)
             @method('PUT')
         @endif
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
-            <h2 class="font-display text-lg font-bold text-brand-900">{{ $term->exists ? 'Edit term' : 'Create term' }}</h2>
-            <div class="mt-4 grid gap-5">
+        <x-admin.card title="Term details" icon="fa-tag">
+            <div class="grid gap-5">
                 <div>
                     <label for="taxonomy" class="{{ $labelClass }}">Taxonomy</label>
                     <select id="taxonomy" name="taxonomy" class="{{ $inputClass }}">
@@ -33,7 +37,7 @@
                 </div>
                 <div>
                     <label for="slug" class="{{ $labelClass }}">Slug</label>
-                    <input id="slug" name="slug" type="text" value="{{ old('slug', $term->slug) }}" class="{{ $inputClass }}">
+                    <input id="slug" name="slug" type="text" value="{{ old('slug', $term->slug) }}" class="{{ $inputClass }} font-mono text-[13px]">
                     <p class="mt-1.5 text-xs text-slate-500">Used in archive URLs. Leave empty to generate it from the name.</p>
                 </div>
                 <div>
@@ -50,7 +54,7 @@
                     <textarea id="description" name="description" rows="4" class="{{ $inputClass }}">{{ old('description', $term->description) }}</textarea>
                 </div>
             </div>
-        </section>
+        </x-admin.card>
 
         @include('admin.partials.save-bar', [
             'saveLabel' => $term->exists ? 'Save changes' : 'Create term',

@@ -39,18 +39,13 @@
         </div>
     </div>
 @else
-    <aside class="rounded-2xl border border-brand-200 bg-brand-50 p-5" aria-label="Advertise with us">
-        <div class="flex items-center gap-2.5">
-            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <i class="fa-solid fa-bullhorn text-sm" aria-hidden="true"></i>
-            </span>
-            <p class="font-ui text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Advertise with us</p>
-        </div>
-        <h2 class="mt-3 font-display text-lg font-bold text-brand-900">Have a business in Phuket?</h2>
-        <p class="mt-1.5 text-[14px] leading-relaxed text-slate-600">Get your hotel, restaurant or tour seen by travellers planning their trip.
+    <aside class="rounded-2xl border border-brand-200 bg-brand-50 p-4" aria-label="Advertise with us">
+        <p class="font-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Advertise with us</p>
+        <h2 class="mt-1.5 font-display text-base font-bold leading-snug text-brand-900">Have a business in Phuket?</h2>
+        <p class="mt-1 text-[13px] leading-snug text-slate-600">Get your hotel, restaurant or tour seen by travellers planning their trip.
             @if($discountPercent > 0)<span class="font-semibold text-brand-800">{{ $discountPercent }}% off all placements right now.</span>@endif
         </p>
-        <a href="/advertise/" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-5 py-2.5 font-card text-sm font-medium text-white transition hover:bg-accent">
+        <a href="/advertise/" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-4 py-2 font-card text-[13px] font-medium text-white transition hover:bg-accent">
             See advertise options <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
         </a>
     </aside>

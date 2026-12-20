@@ -1,6 +1,7 @@
 @extends('admin.layout')
 
 @section('title', 'Site settings')
+@section('breadcrumb', 'Administration / Site settings')
 
 @section('content')
     @php
@@ -12,17 +13,34 @@
         $adsenseEnabledValue = (string) old('adsense_enabled', $adsenseEnabled ? '1' : '0');
         $adsenseClientValue = old('adsense_client', $adsenseClient);
         $adsenseSlotRows = old('adsense_slots', $adsenseSlots);
+        $jumpLinks = [
+            ['#site-identity', 'Site identity', 'fa-globe'],
+            ['#footer', 'Footer', 'fa-shoe-prints'],
+            ['#social', 'Social profiles', 'fa-share-nodes'],
+            ['#guides', 'Popular guides', 'fa-book'],
+            ['#quick-links', 'Company links', 'fa-link'],
+            ['#adsense', 'AdSense', 'fa-rectangle-ad'],
+        ];
+        $repeaterButton = 'inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-white px-4 py-2 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50';
     @endphp
 
-    <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-6">
+    <x-admin.page-header title="Site settings" eyebrow="Administration" description="Identity, footer content and advertising settings for the public site." />
+
+    <nav class="sticky top-16 z-20 -mx-4 flex gap-1.5 overflow-x-auto border-y border-slate-200/70 bg-slate-50/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8" aria-label="Settings sections">
+        @foreach($jumpLinks as [$href, $label, $icon])
+            <a href="{{ $href }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 font-ui text-[11px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">
+                <i class="fa-solid {{ $icon }} text-[10px] text-brand-500" aria-hidden="true"></i> {{ $label }}
+            </a>
+        @endforeach
+    </nav>
+
+    <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-6" data-dirty-guard>
         @csrf
         @method('PUT')
 
         <div class="grid gap-6 xl:grid-cols-2">
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
-                <h2 class="font-display text-lg font-bold text-brand-900">Site identity</h2>
-                <p class="mt-1 text-sm text-slate-500">Overrides the defaults in config/site.php.</p>
-                <div class="mt-4 grid gap-5 sm:grid-cols-2">
+            <x-admin.card id="site-identity" title="Site identity" description="Overrides the defaults in config/site.php." icon="fa-globe" class="scroll-mt-36">
+                <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <label for="name" class="{{ $labelClass }}">Site name</label>
                         <input id="name" name="name" type="text" required value="{{ old('name', $name) }}" class="{{ $inputClass }}">
@@ -45,26 +63,21 @@
                         </select>
                     </div>
                 </div>
-            </section>
+            </x-admin.card>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
-                <h2 class="font-display text-lg font-bold text-brand-900">Footer</h2>
-                <div class="mt-4">
+            <x-admin.card id="footer" title="Footer" description="Shown in the footer about column." icon="fa-shoe-prints" class="scroll-mt-36">
+                <div>
                     <label for="footer_about" class="{{ $labelClass }}">About text</label>
-                    <textarea id="footer_about" name="footer_about" rows="6" class="{{ $inputClass }}">{{ old('footer_about', $footerAbout) }}</textarea>
+                    <textarea id="footer_about" name="footer_about" rows="7" class="{{ $inputClass }}">{{ old('footer_about', $footerAbout) }}</textarea>
                 </div>
-            </section>
+            </x-admin.card>
         </div>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6" data-repeater>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="font-display text-lg font-bold text-brand-900">Social profiles</h2>
-                    <p class="mt-1 text-sm text-slate-500">Shown in the header bar and footer. Icon names use Font Awesome brand names (e.g. instagram, facebook-f).</p>
-                </div>
-                <button type="button" data-repeater-add class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-4 py-2 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i> Add profile</button>
-            </div>
-            <div class="mt-4 space-y-3" data-repeater-rows>
+        <x-admin.card id="social" title="Social profiles" description="Shown in the header bar and footer. Icon names use Font Awesome brand names (e.g. instagram, facebook-f)." icon="fa-share-nodes" class="scroll-mt-36" data-repeater>
+            <x-slot name="actions">
+                <button type="button" data-repeater-add class="{{ $repeaterButton }}"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i> Add profile</button>
+            </x-slot>
+            <div class="space-y-3" data-repeater-rows>
                 @foreach($socialRows as $index => $row)
                     @include('admin.settings._social-row', ['index' => $index, 'name' => $row['name'] ?? '', 'icon' => $row['icon'] ?? '', 'url' => $row['url'] ?? ''])
                 @endforeach
@@ -72,49 +85,43 @@
             <template data-repeater-template>
                 @include('admin.settings._social-row', ['index' => '__INDEX__', 'name' => '', 'icon' => '', 'url' => ''])
             </template>
-        </section>
+        </x-admin.card>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6" data-repeater>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="font-display text-lg font-bold text-brand-900">Footer: popular guides</h2>
+        <div class="grid gap-6 xl:grid-cols-2">
+            <x-admin.card id="guides" title="Footer: popular guides" description="Links listed in the footer guides column." icon="fa-book" class="scroll-mt-36" data-repeater>
+                <x-slot name="actions">
+                    <button type="button" data-repeater-add class="{{ $repeaterButton }}"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i> Add link</button>
+                </x-slot>
+                <div class="space-y-3" data-repeater-rows>
+                    @foreach($guideRows as $index => $row)
+                        @include('admin.settings._link-row', ['index' => $index, 'prefix' => 'guides', 'label' => $row['label'] ?? '', 'url' => $row['url'] ?? ''])
+                    @endforeach
                 </div>
-                <button type="button" data-repeater-add class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-4 py-2 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i> Add link</button>
-            </div>
-            <div class="mt-4 space-y-3" data-repeater-rows>
-                @foreach($guideRows as $index => $row)
-                    @include('admin.settings._link-row', ['index' => $index, 'prefix' => 'guides', 'label' => $row['label'] ?? '', 'url' => $row['url'] ?? ''])
-                @endforeach
-            </div>
-            <template data-repeater-template>
-                @include('admin.settings._link-row', ['index' => '__INDEX__', 'prefix' => 'guides', 'label' => '', 'url' => ''])
-            </template>
-        </section>
+                <template data-repeater-template>
+                    @include('admin.settings._link-row', ['index' => '__INDEX__', 'prefix' => 'guides', 'label' => '', 'url' => ''])
+                </template>
+            </x-admin.card>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6" data-repeater>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="font-display text-lg font-bold text-brand-900">Footer: company links</h2>
+            <x-admin.card id="quick-links" title="Footer: company links" description="Links listed in the footer company column." icon="fa-link" class="scroll-mt-36" data-repeater>
+                <x-slot name="actions">
+                    <button type="button" data-repeater-add class="{{ $repeaterButton }}"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i> Add link</button>
+                </x-slot>
+                <div class="space-y-3" data-repeater-rows>
+                    @foreach($quickLinkRows as $index => $row)
+                        @include('admin.settings._link-row', ['index' => $index, 'prefix' => 'quick_links', 'label' => $row['label'] ?? '', 'url' => $row['url'] ?? ''])
+                    @endforeach
                 </div>
-                <button type="button" data-repeater-add class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-4 py-2 font-card text-xs font-medium text-brand-700 transition hover:border-brand-600 hover:bg-brand-50"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i> Add link</button>
-            </div>
-            <div class="mt-4 space-y-3" data-repeater-rows>
-                @foreach($quickLinkRows as $index => $row)
-                    @include('admin.settings._link-row', ['index' => $index, 'prefix' => 'quick_links', 'label' => $row['label'] ?? '', 'url' => $row['url'] ?? ''])
-                @endforeach
-            </div>
-            <template data-repeater-template>
-                @include('admin.settings._link-row', ['index' => '__INDEX__', 'prefix' => 'quick_links', 'label' => '', 'url' => ''])
-            </template>
-        </section>
+                <template data-repeater-template>
+                    @include('admin.settings._link-row', ['index' => '__INDEX__', 'prefix' => 'quick_links', 'label' => '', 'url' => ''])
+                </template>
+            </x-admin.card>
+        </div>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
-            <h2 class="font-display text-lg font-bold text-brand-900">AdSense</h2>
-            <p class="mt-1 text-sm text-slate-500">Google AdSense publisher ID and ad unit slot IDs. Ads only render once a valid publisher ID is saved. Find the publisher ID in AdSense &rarr; Account &rarr; Settings, and create responsive Display ad units under Ads &rarr; By ad unit.</p>
-            <div class="mt-4 grid gap-5 sm:grid-cols-2">
+        <x-admin.card id="adsense" title="AdSense" description="Google AdSense publisher ID and ad unit slot IDs. Ads only render once a valid publisher ID is saved. Find the publisher ID in AdSense → Account → Settings, and create responsive Display ad units under Ads → By ad unit." icon="fa-rectangle-ad" class="scroll-mt-36">
+            <div class="grid gap-5 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <input type="hidden" name="adsense_enabled" value="0">
-                    <label class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-slate-700">
+                    <label class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-brand-300">
                         <input type="checkbox" name="adsense_enabled" value="1" @checked($adsenseEnabledValue === '1') class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                         <span>Enable AdSense ads
                             <span class="mt-0.5 block text-xs font-normal text-slate-500">Turn off to hide every ad slot without removing the IDs.</span>
@@ -135,8 +142,8 @@
                     </div>
                 @endforeach
             </div>
-            <p class="mt-4 text-xs leading-relaxed text-slate-500">Leave a slot empty to disable that placement. The <a href="/ads.txt" target="_blank" class="font-medium text-brand-700 underline hover:text-accent">ads.txt</a> file is generated automatically from the publisher ID. Remember to enable a consent message (Privacy &amp; messaging) in AdSense for EEA/UK visitors.</p>
-        </section>
+            <p class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-500">Leave a slot empty to disable that placement. The <a href="/ads.txt" target="_blank" class="font-medium text-brand-700 underline hover:text-accent">ads.txt</a> file is generated automatically from the publisher ID. Remember to enable a consent message (Privacy &amp; messaging) in AdSense for EEA/UK visitors.</p>
+        </x-admin.card>
 
         @include('admin.partials.save-bar', [
             'saveLabel' => 'Save settings',
@@ -145,3 +152,5 @@
         ])
     </form>
 @endsection
+
+

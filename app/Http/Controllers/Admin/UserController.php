@@ -6,14 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Models\User;
 use App\Services\Admin\AuthorProfileFields;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * User accounts: administrators (who can sign in to the admin area) and
- * public authors/writers with profile pages. There is no public registration.
+ * User accounts: administrators (who can sign in to the admin area), public
+ * authors with profile pages, and registered members with favorite/review
+ * activity. Admin-created accounts and self-registered members live here.
  */
 class UserController extends Controller
 {
@@ -21,15 +23,42 @@ class UserController extends Controller
         private readonly AuthorProfileFields $profileFields,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'role' => (string) $request->query('role', ''),
+        ];
+
+        if (! in_array($filters['role'], ['admin', 'author', 'member'], true)) {
+            $filters['role'] = '';
+        }
+
+        $items = User::query()
+            ->with(['avatar', 'socialAccounts'])
+            ->withCount(['publishedContents as published_count', 'favorites', 'reviews'])
+            ->when($filters['q'] !== '', function (Builder $query) use ($filters): void {
+                $like = '%'.$filters['q'].'%';
+
+                $query->where(fn (Builder $inner) => $inner->where('name', 'like', $like)->orWhere('email', 'like', $like));
+            })
+            ->when($filters['role'] === 'admin', fn (Builder $query) => $query->where('is_admin', true))
+            ->when($filters['role'] === 'author', fn (Builder $query) => $query->where('is_author', true)->where('is_admin', false))
+            ->when($filters['role'] === 'member', fn (Builder $query) => $query->where('is_admin', false)->where('is_author', false))
+            ->orderByDesc('is_admin')
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
         return view('admin.users.index', [
-            'items' => User::query()
-                ->with('avatar')
-                ->withCount('publishedContents as published_count')
-                ->orderByDesc('is_admin')
-                ->orderBy('name')
-                ->paginate(20),
+            'items' => $items,
+            'filters' => $filters,
+            'stats' => [
+                'total' => User::query()->count(),
+                'members' => User::query()->where('is_admin', false)->where('is_author', false)->count(),
+                'google' => User::query()->whereHas('socialAccounts', fn (Builder $query) => $query->where('provider', 'google'))->count(),
+                'active' => User::query()->where('last_seen_at', '>=', now()->subDays(30))->count(),
+            ],
         ]);
     }
 
@@ -55,6 +84,7 @@ class UserController extends Controller
             'password' => $data['password'],
             'is_admin' => $request->has('is_admin') ? $request->boolean('is_admin') : true,
             'is_author' => $request->boolean('is_author'),
+            'registration_source' => 'admin',
             'email_verified_at' => now(),
         ]);
 
@@ -146,6 +176,9 @@ class UserController extends Controller
 
     protected function findUser(int $id): User
     {
-        return User::query()->with('avatar')->findOrFail($id);
+        return User::query()
+            ->with(['avatar', 'socialAccounts'])
+            ->withCount(['publishedContents as published_count', 'favorites', 'reviews'])
+            ->findOrFail($id);
     }
 }

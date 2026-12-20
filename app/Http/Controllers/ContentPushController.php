@@ -9,6 +9,7 @@ use App\Services\Push\ContentReceiver;
 use App\Support\Site;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /**
@@ -27,13 +28,17 @@ class ContentPushController extends Controller
             'ok' => true,
             'site' => Site::name(),
             'url' => rtrim((string) config('app.url'), '/'),
+            'sync_version' => 2,
             'contents' => Content::query()->count(),
             'media' => Media::query()->count(),
         ]);
     }
 
     /**
-     * Whether a media record with the given file path already exists here.
+     * Whether a media record with the given file path already exists here and
+     * its main image file is present on disk. A record without the file makes
+     * the pushing site send the image again so the live copy is not left with
+     * a broken image.
      */
     public function mediaExists(Request $request): JsonResponse
     {
@@ -42,9 +47,11 @@ class ContentPushController extends Controller
         ]);
 
         $media = Media::query()->where('file_path', $data['path'])->first(['id', 'file_path']);
+        $exists = $media !== null && Storage::disk('public')->exists('uploads/'.$media->file_path);
 
         return response()->json([
-            'exists' => $media !== null,
+            'exists' => $exists,
+            'file_exists' => $exists,
             'id' => $media?->id,
             'file_path' => $media?->file_path,
         ]);
@@ -54,7 +61,8 @@ class ContentPushController extends Controller
      * Report which entries exist on this (live) site and whether their content
      * still matches the fingerprint sent by the pushing site. Entries are
      * reported as missing (not on the live site), outdated (changed locally)
-     * or current (already up to date).
+     * or current (already up to date). For outdated entries, `changes` lists
+     * the fields that differ when the pushing site sent per-field parts.
      */
     public function status(Request $request, ContentFingerprint $fingerprint): JsonResponse
     {
@@ -63,6 +71,8 @@ class ContentPushController extends Controller
             'items.*.type' => ['required', 'string', Rule::in(array_keys(Content::TYPE_MODELS))],
             'items.*.slug' => ['required', 'string', 'max:255'],
             'items.*.hash' => ['required', 'string', 'max:64'],
+            'items.*.parts' => ['nullable', 'array', 'max:200'],
+            'items.*.parts.*' => ['string', 'max:64'],
         ]);
 
         $items = [];
@@ -77,18 +87,26 @@ class ContentPushController extends Controller
                     'slug' => $item['slug'],
                     'status' => 'missing',
                     'hash' => null,
+                    'changes' => [],
                 ];
 
                 continue;
             }
 
-            $hash = $fingerprint->forContent($content);
+            $live = $fingerprint->forContentWithParts($content);
+            $localParts = is_array($item['parts'] ?? null) ? $item['parts'] : null;
+            $changes = $localParts === null ? [] : $fingerprint->changes($localParts, $live['parts']);
+
+            $status = $localParts === null
+                ? (hash_equals($live['hash'], (string) $item['hash']) ? 'current' : 'outdated')
+                : ($changes === [] ? 'current' : 'outdated');
 
             $items[] = [
                 'type' => $item['type'],
                 'slug' => $item['slug'],
-                'status' => hash_equals($hash, (string) $item['hash']) ? 'current' : 'outdated',
-                'hash' => $hash,
+                'status' => $status,
+                'hash' => $live['hash'],
+                'changes' => $changes,
             ];
         }
 

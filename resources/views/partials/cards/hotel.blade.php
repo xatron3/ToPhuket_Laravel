@@ -7,7 +7,7 @@
     $excerpt = \Illuminate\Support\Str::limit(\App\Support\Html::plainText($tagline !== '' ? $tagline : (string) $item->excerpt, 0), 125);
     $priceFromLabel = $item->priceFromLabel();
     $setting = $item->settingLabel();
-    $nearestBeach = $item->metaString('hotel_nearest_beach');
+    $nearestBeach = $item->nearestBeachName();
 @endphp
 
 <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift">
