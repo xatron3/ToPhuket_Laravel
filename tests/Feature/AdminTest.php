@@ -611,4 +611,30 @@ class AdminTest extends TestCase
             ->assertSee('data-repeater-rows', false)
             ->assertSee('data-save-bar', false);
     }
+
+    public function test_reply_email_link_quotes_the_original_message(): void
+    {
+        $this->actingAs($this->admin());
+
+        $submission = FormSubmission::query()->create([
+            'name' => 'Reply Sender',
+            'email' => 'reply@example.com',
+            'message' => "First line of the question.\n\nSecond line of the question.",
+            'source' => 'contact-form',
+        ]);
+
+        $response = $this->get(route('admin.submissions.show', $submission->id))->assertOk();
+
+        $response->assertSee('mailto:reply@example.com?subject='.rawurlencode('Re: your message to '.config('site.name')), false);
+        $response->assertSee(rawurlencode('---------- Original message ----------'), false);
+        $response->assertSee(rawurlencode('From: Reply Sender <reply@example.com>'), false);
+        $response->assertSee(rawurlencode("> First line of the question.\r\n>\r\n> Second line of the question."), false);
+        $response->assertSee(rawurlencode('Sent: '.$submission->created_at->format('F j, Y \a\t H:i')), false);
+
+        $this->assertNull(FormSubmission::query()->create([
+            'name' => 'No Email',
+            'email' => null,
+            'message' => 'Cannot reply.',
+        ])->replyMailtoUrl());
+    }
 }

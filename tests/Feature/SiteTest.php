@@ -30,22 +30,22 @@ class SiteTest extends TestCase
 
     public function test_content_is_seeded(): void
     {
-        $this->assertSame(305, Content::query()->count());
-        $this->assertSame(3280, ContentMeta::query()->count());
-        $this->assertSame(618, Media::query()->count());
+        $this->assertSame(327, Content::query()->count());
+        $this->assertSame(3776, ContentMeta::query()->count());
+        $this->assertSame(675, Media::query()->count());
         $this->assertSame(100, Term::query()->count());
-        $this->assertSame(1330, Faq::query()->count());
+        $this->assertSame(1463, Faq::query()->count());
         $this->assertSame(175, Redirect::query()->count());
 
         $published = Content::query()->published()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type')->all();
 
         $this->assertSame(21, (int) $published['page']);
-        $this->assertSame(63, (int) $published['post']);
+        $this->assertSame(64, (int) $published['post']);
         $this->assertSame(33, (int) $published['beach']);
-        $this->assertSame(47, (int) $published['activity']);
+        $this->assertSame(51, (int) $published['activity']);
         $this->assertSame(14, (int) $published['city']);
-        $this->assertSame(14, (int) $published['club']);
-        $this->assertSame(43, (int) $published['hotel']);
+        $this->assertSame(22, (int) $published['club']);
+        $this->assertSame(52, (int) $published['hotel']);
         $this->assertSame(70, (int) $published['restaurant']);
 
         foreach (['post_meta', 'settings', 'elementor_templates', 'acf_fields'] as $legacyTable) {
@@ -183,6 +183,10 @@ class SiteTest extends TestCase
             '/simon-cabaret-phuket/' => 'Simon Cabaret Phuket: Show Times, Tickets &amp; Tips - ToPhuket',
             '/phuket-sunset-cruise/' => 'Phuket Sunset Cruise: Promthep Cape Catamaran Guide - ToPhuket',
             '/phuket-atv-tours/' => 'ATV Tours in Phuket: Jungle &amp; Big Buddha Ride Guide - ToPhuket',
+            '/john-grays-sea-canoe-phuket/' => 'John Gray&#039;s Sea Canoe Phuket: Phang Nga Bay Kayaking Guide - ToPhuket',
+            '/khai-islands-half-day-tour/' => 'Khai Islands Half-Day Tour from Phuket: What to Expect - ToPhuket',
+            '/baba-tastes-phuket-food-tour/' => 'Baba Tastes Phuket Food Tour: Old Town Tastings Guide - ToPhuket',
+            '/siam-niramit-phuket/' => 'Siam Niramit Phuket: Show Times, Tickets &amp; Visitor Guide - ToPhuket',
         ];
 
         foreach ($pages as $path => $title) {
@@ -337,7 +341,7 @@ class SiteTest extends TestCase
 
         $this->getPage('/phuket-clubs-bars/?type=nightclub')
             ->assertOk()
-            ->assertSee('Showing <strong class="text-brand-900">6</strong> of 14 venues', false);
+            ->assertSee('Showing <strong class="text-brand-900">7</strong> of 22 venues', false);
 
         $this->getPage('/phuket-clubs-bars/?q=zzzznotathing')
             ->assertOk()

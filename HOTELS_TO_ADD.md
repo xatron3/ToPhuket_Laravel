@@ -18,7 +18,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **8. Four Points by Sheraton Phuket Patong Beach Resort** — ★★★★ · Resort — Marriott beachfront resort on Patong Beach.
 - [ ] **9. Grand Mercure Phuket Patong** — ★★★★ · Hotel — Central Patong hotel with a rooftop pool.
 - [x] **10. Holiday Inn Resort Phuket** — ★★★★ · Resort — Family-friendly beachside resort in the quiet south of Patong. (added)
-- [ ] **11. Holiday Inn Express Phuket Patong Beach Central** — ★★★ · Hotel — Value hotel a short walk from Patong Beach and shopping.
+- [x] **11. Holiday Inn Express Phuket Patong Beach Central** — ★★★ · Hotel — Value hotel a short walk from Patong Beach and shopping. (added)
 - [ ] **12. Impiana Resort Patong** — ★★★★ · Resort — Beachfront resort with pool, spa and direct sand access.
 - [x] **13. La Flora Resort Patong** — ★★★★ · Resort — Beachfront boutique resort with private pool access. (added)
 - [ ] **14. Millennium Resort Patong Phuket** — ★★★★ · Resort — Central Patong resort beside Jungceylon shopping centre.
@@ -33,7 +33,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **23. SLEEP WITH ME HOTEL design hotel @ patong** — ★★★ · Hotel — Design hotel a short walk from Patong Beach.
 - [ ] **24. Sunset Beach Resort** — ★★★ · Resort — Sunset-facing resort on the headland south of Patong.
 - [ ] **25. The Bliss South Beach Patong** — ★★★ · Hotel — Adults-focused hotel near the south end of Patong Beach.
-- [ ] **26. The Crib Patong Hotel** — ★★★ · Hotel — Modern budget hotel near Jungceylon and Bangla Road.
+- [x] **26. The Crib Patong Hotel** — ★★★ · Hotel — Modern budget hotel near Jungceylon and Bangla Road. (added)
 - [ ] **27. The Kee Resort & Spa** — ★★★★ · Resort — Pool-centric resort in central Patong with rooftop bar.
 - [ ] **28. The Lantern Resorts Patong** — ★★★ · Resort — Boutique-style resort in the heart of Patong.
 - [ ] **29. The Royal Palm Beachfront** — ★★★ · Hotel — Beachfront hotel opposite Patong Beach.
@@ -51,7 +51,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **41. Baan Yin Dee Boutique Resort** — ★★★★ · Boutique — Boutique resort on the hillside above Patong.
 - [ ] **42. Club Wyndham Sea Pearl Resort Phuket** — ★★★★ · Resort — Pool resort in Patong with apartment-style rooms.
 - [ ] **43. Patong Bay Garden Resort** — ★★★ · Resort — Beachfront resort on Patong Beach.
-- [ ] **44. Royal Phawadee Village** — ★★★ · Resort — Thai-style resort a short walk from Patong Beach.
+- [x] **44. Royal Phawadee Village** — ★★★★ · Resort — Thai-style resort a short walk from Patong Beach. (added)
 - [ ] **45. Sawaddi Patong Resort & Spa** — ★★★★ · Resort — Garden resort with pool near Patong Beach.
 - [ ] **46. U Zenmaya Phuket** — ★★★★ · Resort — Cliffside resort at Kalim with sea-view pool.
 - [ ] **47. The Gig Hotel** — ★★★ · Hotel — Value hotel near Bangla Road in Patong.
@@ -72,7 +72,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **59. Best Western Phuket Ocean Resort** — ★★★ · Resort — Resort on the Karon hillside with sea views.
 - [ ] **60. Andaman Seaview Hotel** — ★★★★ · Hotel — Sea-view hotel near Karon Beach.
 - [ ] **61. Baan Karonburi Resort** — ★★★ · Resort — Beachside resort in Karon.
-- [ ] **62. Karon Princess Hotel** — ★★★ · Hotel — Value hotel near Karon Beach.
+- [x] **62. Karon Princess Hotel** — ★★★ · Hotel — Value hotel near Karon Beach. (added)
 - [ ] **63. Centara Villas Phuket** — ★★★★ · Resort — Hillside villas between Karon and Kata.
 - [ ] **64. Marina Phuket Resort** — ★★★★ · Resort — Garden resort near Karon Beach.
 - [ ] **65. Peach Blossom Resort** — ★★★★ · Resort — Garden resort near Karon Beach.
@@ -102,7 +102,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **86. Kata Lucky Villa & Pool Access** — ★★★ · Resort — Pool-access villa resort in Kata.
 - [ ] **87. Pamookkoo Resort** — ★★★★ · Resort — Family resort in Kata with a large pool complex and slide.
 - [ ] **88. Simplitel** — ★★★ · Hotel — Simple modern hotel in Kata.
-- [ ] **89. Kata Sea Breeze Resort** — ★★★ · Resort — Value resort near Kata Beach.
+- [x] **89. Kata Sea Breeze Resort** — ★★★ · Resort — Value resort near Kata Beach. (added)
 - [ ] **90. Kata Beach Resort** — ★★★ · Resort — Beachside resort in Kata.
 
 ## Kamala
@@ -159,7 +159,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [ ] **131. D Varee Mai Khao Beach Phuket Resort** — ★★★★ · Resort — Beachfront resort on Mai Khao Beach.
 - [ ] **132. Splash Beach Resort, Mai Khao** — ★★★★ · Resort — Family resort near Mai Khao with a water park.
 - [ ] **133. Maikhao Palm Beach Resort** — ★★★★ · Resort — Beachside resort on Mai Khao Beach.
-- [ ] **134. Phuket Airport Hotel** — ★★★ · Hotel — Convenient hotel near Phuket International Airport.
+- [x] **134. Phuket Airport Hotel** — ★★★ · Hotel — Convenient hotel near Phuket International Airport. (added)
 - [ ] **135. The Bell Airport Phuket Hotel** — ★★★ · Hotel — Value hotel near Phuket Airport.
 - [ ] **136. Nai Yang Beach Resort & Spa** — ★★★ · Resort — Beachside resort at Nai Yang Beach.
 - [ ] **137. Mission Hills Phuket Golf Resort** — ★★★★ · Resort — Golf resort near Nai Yang Beach.
@@ -173,16 +173,16 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 - [x] **142. Novotel Phuket Phokeethra** — ★★★★★ · Hotel — Modern hotel in central Phuket Town. (added)
 - [ ] **143. Courtyard by Marriott Phuket Town** — ★★★★ · Hotel — Modern hotel in Phuket Town.
 - [ ] **144. Ramada Plaza by Wyndham Chao Fah Phuket** — ★★★★ · Hotel — Business hotel in Phuket Town.
-- [ ] **145. ibis Styles Phuket City** — ★★★ · Hotel — Budget hotel in Phuket Town.
+- [x] **145. ibis Styles Phuket City** — ★★★ · Hotel — Budget hotel in Phuket Town. (added)
 - [ ] **146. Blu Monkey Hub & Hotel Phuket** — ★★★ · Hotel — Stylish budget hotel in Phuket Town.
 - [x] **147. The Memory at On On Hotel** — ★★★ · Boutique — Heritage boutique hotel in Phuket Old Town. (added)
 - [ ] **148. Royal Phuket City Hotel** — ★★★★ · Hotel — City hotel in central Phuket Town.
 - [ ] **149. Phuket Merlin Hotel** — ★★★ · Hotel — Classic hotel in Phuket Town.
 - [ ] **150. Pearl Hotel Phuket** — ★★★ · Hotel — City hotel in Phuket Town.
-- [ ] **151. The Tint at Phuket Town** — ★★★ · Hotel — Budget design hotel in Phuket Old Town.
+- [x] **151. The Tint at Phuket Town** — ★★★ · Hotel — Budget design hotel in Phuket Old Town. (added)
 - [ ] **152. Little Nyonya Hotel** — ★★★ · Hotel — Peranakan-style hotel in Phuket Town.
 - [ ] **153. Snoozz Hotel** — ★★★ · Hotel — Budget hotel in Phuket Town.
-- [ ] **154. Hop Inn Phuket Old Town** — ★★ · Hotel — Simple budget hotel in Phuket Old Town.
+- [x] **154. Hop Inn Phuket Old Town** — ★★ · Hotel — Simple budget hotel in Phuket Old Town. (added)
 - [ ] **155. Bhukitta Hotel & Spa** — ★★★ · Hotel — Hotel and spa in Phuket Town.
 - [ ] **156. Sino House Phuket Hotel** — ★★★★ · Hotel — Chinese-style hotel in Phuket Town.
 - [ ] **157. The Blanket Hotel Phuket Town** — ★★★ · Boutique — Boutique hotel in Phuket Town.

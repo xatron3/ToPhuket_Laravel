@@ -136,6 +136,9 @@ What gets tracked automatically:
 - `hotel_booking_url` (hotel field) and `booking_link` (activity field) are
   wrapped in the CJ click URL when the host is Booking.com, with a per-content
   sub-ID (`tophuket-hotel-{slug}`, `tophuket-activity-{slug}`).
+- Booking.com hotel and search links automatically get default stay dates
+  (check-in 30 days ahead, 7-night stay, Phuket time) unless the URL already
+  contains its own dates, so live availability and prices load immediately.
 - Hotels whose booking/website URL is not Booking.com fall back to a tracked
   Booking.com search for the hotel name and area (only while wrapping is
   enabled); their own website stays linked separately.
@@ -275,6 +278,14 @@ content type and slug).
    first — selected items are pushed in dependency order (cities first, then
    guides, locations and pages). Anything that cannot be resolved is reported
    in the push results.
+
+The same push is available from the command line:
+`php artisan content:push [--dry-run] [--type=*] [--json]`. `--dry-run` only asks the live
+site which entries are missing or outdated (nothing is pushed), `--type=restaurant`
+(repeatable) limits it to some content types, and `--json` prints one machine-readable
+result object (`ok`, `synced`, `dry_run`, `target`, `summary`, `sections`, `items`,
+`warnings`) — used by Spacestation's Content Sync plugin as its read-only check and
+one-click sync.
 
 Change detection compares a fingerprint of each entry's full payload (built
 the same way on both sites) through `POST /api/push/status`, so nothing is

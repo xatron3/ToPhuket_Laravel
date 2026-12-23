@@ -35,7 +35,7 @@ class AffiliateController extends Controller
             } elseif (! Affiliate::isBookingUrl($destination)) {
                 $linkError = 'Only Booking.com URLs can be wrapped with the Booking.com program link.';
             } else {
-                $link = Affiliate::wrap($destination, $placement);
+                $link = Affiliate::wrap(Affiliate::withStayDates($destination), $placement);
             }
         } elseif ($mode === 'search_link') {
             $query = trim((string) $request->query('search_query', ''));

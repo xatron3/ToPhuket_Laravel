@@ -87,6 +87,7 @@ class ContentPushTest extends TestCase
             ->assertOk()
             ->assertJsonPath('ok', true)
             ->assertJsonPath('site', 'ToPhuket')
+            ->assertJsonPath('sync_version', 3)
             ->assertJsonStructure(['ok', 'site', 'url', 'contents', 'media']);
     }
 
@@ -170,13 +171,19 @@ class ContentPushTest extends TestCase
         $content->update(['title' => 'Push Parts Kitchen Renamed']);
         $content->meta()->where('name', 'address')->update(['value' => '99 New Road']);
 
-        $this->withToken(self::TOKEN)->postJson('/api/push/status', [
+        $response = $this->withToken(self::TOKEN)->postJson('/api/push/status', [
             'items' => [
                 ['type' => 'restaurant', 'slug' => 'push-parts-kitchen', 'hash' => $hash, 'parts' => $parts],
             ],
         ])->assertOk()
             ->assertJsonPath('items.0.status', 'outdated')
             ->assertJsonPath('items.0.changes', ['title', 'meta.address']);
+
+        $values = $response->json('items.0.values');
+
+        $this->assertSame('Push Parts Kitchen Renamed', $values['title']);
+        $this->assertSame('99 New Road', $values['meta.address']);
+        $this->assertArrayNotHasKey('content', $values);
     }
 
     public function test_content_push_syncs_the_author_when_none_is_sent_or_the_user_is_missing(): void
@@ -758,6 +765,47 @@ class ContentPushTest extends TestCase
             ->assertSee('Push Section Area')
             ->assertSee('thai, seafood')
             ->assertSee('1 FAQ - first: "Is the section open?"');
+    }
+
+    public function test_admin_push_page_shows_an_exact_diff_of_changed_fields(): void
+    {
+        $this->actingAs($this->admin());
+
+        Settings::set('push.target_url', 'https://live.example.com');
+        Settings::set('push.token', 'live-push-token');
+
+        $content = Restaurant::query()->create([
+            'title' => 'Push Diff Kitchen Renamed',
+            'slug' => 'push-diff-kitchen',
+            'status' => 'publish',
+            'content' => '<p>New copy.</p>',
+            'published_at' => now(),
+        ]);
+
+        $content->meta()->create(['name' => 'address', 'value' => '12 New Road']);
+
+        Http::fake([
+            'https://live.example.com/api/push/status' => Http::response(['items' => [[
+                'type' => 'restaurant',
+                'slug' => 'push-diff-kitchen',
+                'status' => 'outdated',
+                'hash' => 'x',
+                'changes' => ['title', 'content', 'meta.address'],
+                'values' => [
+                    'title' => 'Push Diff Kitchen',
+                    'content' => '<p>Old copy.</p>',
+                    'meta.address' => '12 Old Road',
+                ],
+            ]]]),
+        ]);
+
+        $this->get(route('admin.push.index', ['q' => 'Push Diff Kitchen']))
+            ->assertOk()
+            ->assertSee('from the live copy')
+            ->assertSee('on this site')
+            ->assertSee('Push Diff Kitchen<ins class="rounded-sm bg-emerald-100 px-0.5 text-emerald-900 no-underline"> Renamed</ins>', false)
+            ->assertSee('&lt;p&gt;<del class="rounded-sm bg-rose-100 px-0.5 text-rose-800 decoration-rose-400">Old</del><ins class="rounded-sm bg-emerald-100 px-0.5 text-emerald-900 no-underline">New</ins> copy.&lt;/p&gt;', false)
+            ->assertSee('12 <del class="rounded-sm bg-rose-100 px-0.5 text-rose-800 decoration-rose-400">Old</del><ins class="rounded-sm bg-emerald-100 px-0.5 text-emerald-900 no-underline">New</ins> Road', false);
     }
 
     public function test_admin_push_page_explains_when_the_live_site_cannot_report_changes(): void

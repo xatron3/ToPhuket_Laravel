@@ -66,6 +66,14 @@ return [
 
     'booking_base_url' => 'https://www.booking.com',
 
+    // Default stay dates added to Booking.com hotel/search links so live
+    // availability and prices are shown immediately. Dates are calculated in
+    // the destination timezone (Phuket), with check-in 30 days ahead and a
+    // default stay of 7 nights.
+    'booking_timezone' => env('AFFILIATE_BOOKING_TIMEZONE', 'Asia/Bangkok'),
+    'booking_checkin_offset_days' => (int) env('AFFILIATE_BOOKING_CHECKIN_OFFSET_DAYS', 30),
+    'booking_stay_nights' => (int) env('AFFILIATE_BOOKING_STAY_NIGHTS', 7),
+
     // GraphQL endpoints (CJ developer portal).
     'endpoints' => [
         'products' => 'https://ads.api.cj.com/query',

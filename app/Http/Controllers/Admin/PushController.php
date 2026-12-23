@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Models\User;
 use App\Services\Admin\ContentSchema;
+use App\Services\Push\ContentFingerprint;
 use App\Services\Push\ContentPusher;
 use App\Services\Push\PushPayload;
 use App\Support\ContentPush;
 use App\Support\Html;
 use App\Support\Settings;
+use App\Support\TextDiff;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -90,6 +92,7 @@ class PushController extends Controller
     public function __construct(
         private readonly ContentPusher $pusher,
         private readonly PushPayload $payloads,
+        private readonly ContentFingerprint $fingerprints,
     ) {}
 
     public function index(Request $request): View
@@ -357,7 +360,7 @@ class PushController extends Controller
      * overview with the local value of each changed field.
      *
      * @param  array<int, Content>  $contents
-     * @return array{statuses: array<string, array{status: string, hash: ?string, changes: array<int, string>, groups: array<int, array{title: string, items: array<int, array{part: string, label: string, value: string}>}>}>, detailed: bool}
+     * @return array{statuses: array<string, array{status: string, hash: ?string, changes: array<int, string>, groups: array<int, array{title: string, items: array<int, array{part: string, label: string, value: string, diff: ?array<int, array{type: string, text: string}>}>}>}>, detailed: bool}
      */
     private function statusesFor(array $contents): array
     {
@@ -367,13 +370,13 @@ class PushController extends Controller
 
         foreach ($contents as $content) {
             $live = $bySlug[$content->type.':'.$content->slug]
-                ?? ['status' => 'outdated', 'hash' => null, 'changes' => []];
+                ?? ['status' => 'outdated', 'hash' => null, 'changes' => [], 'values' => []];
 
             $groups = [];
 
             if ($live['status'] === 'outdated' && $live['changes'] !== []) {
                 $payload = $this->payloads->content($content)['payload'];
-                $groups = $this->changeGroups($content, $live['changes'], $payload);
+                $groups = $this->changeGroups($content, $live['changes'], $payload, $live['values']);
             }
 
             $statuses[$content->type.':'.$content->id] = [
@@ -389,13 +392,16 @@ class PushController extends Controller
 
     /**
      * Changed fields grouped by content form section, in the order the sections
-     * appear on the content form, with a short preview of the local value.
+     * appear on the content form. Each item carries a short preview of the local
+     * value and, when the live site returned the live values, an inline diff of
+     * the live copy against the local copy.
      *
      * @param  array<int, string>  $parts
      * @param  array<string, mixed>  $payload
-     * @return array<int, array{title: string, items: array<int, array{part: string, label: string, value: string}>}>
+     * @param  array<string, mixed>  $remoteValues
+     * @return array<int, array{title: string, items: array<int, array{part: string, label: string, value: string, diff: ?array<int, array{type: string, text: string}>}>}>
      */
-    private function changeGroups(Content $content, array $parts, array $payload): array
+    private function changeGroups(Content $content, array $parts, array $payload, array $remoteValues): array
     {
         $fieldSections = [];
         $schemaOrder = [];
@@ -408,23 +414,34 @@ class PushController extends Controller
             }
         }
 
+        $localValues = $this->fingerprints->partValues($payload, $parts);
         $groups = [];
 
         foreach ($parts as $part) {
+            $field = [];
+
             if (str_starts_with($part, 'meta.')) {
                 $name = substr($part, 5);
                 $section = $fieldSections[$name]['section'] ?? 'Custom fields';
-                $field = $fieldSections[$name]['field'] ?? null;
+                $field = $fieldSections[$name]['field'] ?? [];
                 $label = (string) ($field['label'] ?? Str::headline($name));
-                $value = $this->formatMetaValue($field ?? [], $payload['meta'][$name] ?? null);
+                $value = $this->formatMetaValue($field, $payload['meta'][$name] ?? null);
             } else {
                 $section = self::CHANGE_SECTIONS[$part] ?? 'General';
                 $label = self::CHANGE_LABELS[$part] ?? Str::headline($part);
                 $value = $this->formatPayloadValue($part, $payload);
             }
 
+            $diff = null;
+
+            if (array_key_exists($part, $remoteValues)) {
+                $remote = $this->formatChangeValue($part, $remoteValues[$part], $field);
+                $local = $this->formatChangeValue($part, $localValues[$part] ?? null, $field);
+                $diff = TextDiff::segments($remote, $local);
+            }
+
             $groups[$section]['title'] = $section;
-            $groups[$section]['items'][] = ['part' => $part, 'label' => $label, 'value' => $value];
+            $groups[$section]['items'][] = ['part' => $part, 'label' => $label, 'value' => $value, 'diff' => $diff];
         }
 
         $topOrder = ['General' => 0, 'Content' => 1, 'Page template' => 2, 'SEO' => 3, 'Media' => 4];
@@ -477,6 +494,156 @@ class PushController extends Controller
             'excerpt', 'seo_title', 'seo_description', 'canonical_url', 'title', 'slug' => $this->previewText($value) ?: 'Empty',
             default => $this->previewText($value) ?: 'Empty',
         };
+    }
+
+    /**
+     * Full, untruncated text of one changed value, used to diff the live copy
+     * against the local copy. HTML fields keep their markup so tag changes are
+     * visible next to the text they affect.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    private function formatChangeValue(string $part, mixed $value, array $field = []): string
+    {
+        if (str_starts_with($part, 'meta.')) {
+            return $this->formatMetaChangeValue($field, $value);
+        }
+
+        return match ($part) {
+            'type' => Str::headline((string) $value),
+            'status' => $value === 'publish' ? 'Published' : 'Draft',
+            'published_at' => $this->formatDate($value),
+            'menu_order' => (string) (int) $value,
+            'author' => is_array($value)
+                ? trim((string) ($value['name'] ?? '')).(filled($value['email'] ?? null) ? ' <'.$value['email'].'>' : '')
+                : '',
+            'featured_image' => is_scalar($value) && trim((string) $value) !== '' ? (string) $value : '',
+            'view' => $this->pageViewLabel($value),
+            'faqs' => $this->formatFaqsChange($value),
+            'terms' => $this->formatTermsChange($value),
+            'robots' => $this->formatRobotsChange($value),
+            default => $this->formatTextChange($value),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     */
+    private function formatMetaChangeValue(array $field, mixed $value): string
+    {
+        $type = (string) ($field['type'] ?? 'text');
+
+        if ($type === 'checkbox') {
+            return filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'Yes' : 'No';
+        }
+
+        if ($type === 'tristate') {
+            $state = is_scalar($value) ? (string) $value : '';
+
+            return $state === '1' ? 'Yes' : ($state === '0' ? 'No' : 'Not set');
+        }
+
+        if ($value === null || $value === '' || $value === []) {
+            return '';
+        }
+
+        return match ($type) {
+            'select' => (string) (($field['options'] ?? [])[(string) $value] ?? $value),
+            'multicheck' => $this->formatOptions($field['options'] ?? [], is_array($value) ? $value : [$value], null),
+            'list' => $this->formatJoined(is_array($value) ? $value : [$value], null),
+            'media' => is_scalar($value) ? (string) $value : '',
+            'gallery' => $this->formatJoined(is_array($value) ? $value : [$value], null),
+            'relation' => $this->formatRelations($field, is_array($value) ? $value : [$value], null),
+            'html' => (string) $value,
+            default => is_array($value) ? implode(', ', array_map('strval', $value)) : (string) $value,
+        };
+    }
+
+    private function formatTextChange(mixed $value): string
+    {
+        if ($value === null) {
+            return '';
+        }
+
+        if (is_array($value)) {
+            $parts = array_map(static fn ($item): string => is_scalar($item) ? (string) $item : (string) json_encode($item), $value);
+
+            return implode("\n", $parts);
+        }
+
+        return (string) $value;
+    }
+
+    private function formatRobotsChange(mixed $value): string
+    {
+        $flags = [];
+
+        if (is_array($value)) {
+            if ((bool) ($value['noindex'] ?? false)) {
+                $flags[] = 'noindex';
+            }
+
+            if ((bool) ($value['nofollow'] ?? false)) {
+                $flags[] = 'nofollow';
+            }
+        }
+
+        return $flags === [] ? 'Indexable and followable' : implode(', ', $flags);
+    }
+
+    private function formatFaqsChange(mixed $value): string
+    {
+        $faqs = is_array($value) ? $value : [];
+        $lines = [];
+
+        foreach ($faqs as $faq) {
+            if (! is_array($faq)) {
+                continue;
+            }
+
+            $question = trim((string) ($faq['question'] ?? ''));
+            $answer = trim((string) ($faq['answer'] ?? ''));
+
+            if ($question === '' && $answer === '') {
+                continue;
+            }
+
+            $lines[] = 'Q: '.$question."\nA: ".$answer;
+        }
+
+        return implode("\n\n", $lines);
+    }
+
+    private function formatTermsChange(mixed $value): string
+    {
+        $terms = is_array($value) ? $value : [];
+        $lines = [];
+
+        foreach ($terms as $term) {
+            if (! is_array($term)) {
+                continue;
+            }
+
+            $taxonomy = trim((string) ($term['taxonomy'] ?? ''));
+            $name = trim((string) ($term['name'] ?? $term['slug'] ?? ''));
+            $slug = trim((string) ($term['slug'] ?? ''));
+            $description = trim((string) ($term['description'] ?? ''));
+            $line = ($taxonomy !== '' ? $taxonomy.': ' : '').$name;
+
+            if ($slug !== '' && $slug !== $name) {
+                $line .= ' ['.$slug.']';
+            }
+
+            if ($description !== '') {
+                $line .= ' - '.$description;
+            }
+
+            if (trim($line) !== '') {
+                $lines[] = $line;
+            }
+        }
+
+        return implode("\n", $lines);
     }
 
     /**
@@ -540,7 +707,7 @@ class PushController extends Controller
      * @param  array<string, mixed>  $options
      * @param  array<int, mixed>  $values
      */
-    private function formatOptions(array $options, array $values): string
+    private function formatOptions(array $options, array $values, ?int $limit = 6): string
     {
         $labels = array_map(static function ($value) use ($options): string {
             $key = is_scalar($value) ? (string) $value : '';
@@ -548,13 +715,13 @@ class PushController extends Controller
             return (string) ($options[$key] ?? $key);
         }, $values);
 
-        return $this->formatJoined($labels);
+        return $this->formatJoined($labels, $limit);
     }
 
     /**
      * @param  array<int, mixed>  $values
      */
-    private function formatJoined(array $values): string
+    private function formatJoined(array $values, ?int $limit = 6): string
     {
         $labels = array_values(array_filter(array_map(
             static fn ($value): string => is_scalar($value) ? trim((string) $value) : '',
@@ -565,8 +732,8 @@ class PushController extends Controller
             return 'None';
         }
 
-        if (count($labels) > 6) {
-            return implode(', ', array_slice($labels, 0, 6)).' +'.(count($labels) - 6).' more';
+        if ($limit !== null && count($labels) > $limit) {
+            return implode(', ', array_slice($labels, 0, $limit)).' +'.(count($labels) - $limit).' more';
         }
 
         return implode(', ', $labels);
@@ -576,7 +743,7 @@ class PushController extends Controller
      * @param  array<string, mixed>  $field
      * @param  array<int, mixed>  $refs
      */
-    private function formatRelations(array $field, array $refs): string
+    private function formatRelations(array $field, array $refs, ?int $limit = 6): string
     {
         $refs = array_values(array_filter(array_map(
             static fn ($ref): string => is_scalar($ref) ? trim((string) $ref) : '',
@@ -598,7 +765,7 @@ class PushController extends Controller
             $values = array_map(static fn (string $ref): string => (string) ($labels[$ref] ?? Str::headline($ref)), $refs);
         }
 
-        return $this->formatJoined($values);
+        return $this->formatJoined($values, $limit);
     }
 
     private function formatDate(mixed $value): string

@@ -28,7 +28,7 @@ class ContentPushController extends Controller
             'ok' => true,
             'site' => Site::name(),
             'url' => rtrim((string) config('app.url'), '/'),
-            'sync_version' => 2,
+            'sync_version' => 3,
             'contents' => Content::query()->count(),
             'media' => Media::query()->count(),
         ]);
@@ -62,7 +62,9 @@ class ContentPushController extends Controller
      * still matches the fingerprint sent by the pushing site. Entries are
      * reported as missing (not on the live site), outdated (changed locally)
      * or current (already up to date). For outdated entries, `changes` lists
-     * the fields that differ when the pushing site sent per-field parts.
+     * the fields that differ when the pushing site sent per-field parts and
+     * `values` carries the live value of each changed field so the pushing site
+     * can show an exact diff.
      */
     public function status(Request $request, ContentFingerprint $fingerprint): JsonResponse
     {
@@ -88,6 +90,7 @@ class ContentPushController extends Controller
                     'status' => 'missing',
                     'hash' => null,
                     'changes' => [],
+                    'values' => [],
                 ];
 
                 continue;
@@ -107,6 +110,7 @@ class ContentPushController extends Controller
                 'status' => $status,
                 'hash' => $live['hash'],
                 'changes' => $changes,
+                'values' => $fingerprint->partValues($live['payload'], $changes),
             ];
         }
 

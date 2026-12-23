@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -181,10 +182,22 @@ class Affiliate
      */
     public static function bookingSearchUrl(string $query, array $options = [], string $placement = 'search'): string
     {
+        $defaults = self::defaultStayDates();
+        $checkin = $options['checkin'] ?? null;
+        $checkout = $options['checkout'] ?? null;
+
+        if ($checkin === null || $checkin === '') {
+            $checkin = $defaults['checkin'];
+        }
+
+        if ($checkout === null || $checkout === '') {
+            $checkout = self::checkoutDate((string) $checkin, $defaults['checkout']);
+        }
+
         $params = array_filter([
             'ss' => trim($query),
-            'checkin' => $options['checkin'] ?? null,
-            'checkout' => $options['checkout'] ?? null,
+            'checkin' => $checkin,
+            'checkout' => $checkout,
             'group_adults' => $options['adults'] ?? null,
             'group_children' => $options['children'] ?? null,
             'no_rooms' => $options['rooms'] ?? null,
@@ -195,6 +208,82 @@ class Affiliate
         $base = rtrim((string) config('affiliate.booking_base_url', 'https://www.booking.com'), '/');
 
         return self::wrap($base.'/searchresults.html?'.http_build_query($params), $placement);
+    }
+
+    /**
+     * Default Booking.com stay dates: check-in 30 days ahead, 7 nights.
+     *
+     * @return array{checkin: string, checkout: string}
+     */
+    public static function defaultStayDates(): array
+    {
+        $timezone = (string) config('affiliate.booking_timezone', 'Asia/Bangkok');
+        $offset = max(0, (int) config('affiliate.booking_checkin_offset_days', 30));
+        $nights = max(1, (int) config('affiliate.booking_stay_nights', 7));
+        $checkin = now($timezone)->startOfDay()->addDays($offset);
+
+        return [
+            'checkin' => $checkin->toDateString(),
+            'checkout' => $checkin->copy()->addDays($nights)->toDateString(),
+        ];
+    }
+
+    /**
+     * Append default check-in/check-out dates to a Booking.com hotel or search
+     * URL when they are not already present. Other Booking.com URLs (for
+     * example attractions) are returned unchanged.
+     */
+    public static function withStayDates(?string $url): string
+    {
+        $url = trim((string) $url);
+
+        if ($url === '' || ! self::isBookingUrl($url)) {
+            return $url;
+        }
+
+        $path = strtolower((string) parse_url($url, PHP_URL_PATH));
+
+        if (! str_contains($path, '/hotel/') && ! str_contains($path, 'searchresults')) {
+            return $url;
+        }
+
+        $fragment = '';
+
+        if (str_contains($url, '#')) {
+            [$url, $fragment] = explode('#', $url, 2);
+            $fragment = '#'.$fragment;
+        }
+
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+        if (! empty($query['checkin']) && ! empty($query['checkout'])) {
+            return $url.$fragment;
+        }
+
+        $defaults = self::defaultStayDates();
+
+        if (empty($query['checkin'])) {
+            $query['checkin'] = $defaults['checkin'];
+        }
+
+        if (empty($query['checkout'])) {
+            $query['checkout'] = self::checkoutDate((string) $query['checkin'], $defaults['checkout']);
+        }
+
+        $base = explode('?', $url, 2)[0];
+
+        return $base.'?'.http_build_query($query).$fragment;
+    }
+
+    protected static function checkoutDate(string $checkin, string $fallback): string
+    {
+        try {
+            $nights = max(1, (int) config('affiliate.booking_stay_nights', 7));
+
+            return Carbon::parse($checkin)->addDays($nights)->toDateString();
+        } catch (\Throwable) {
+            return $fallback;
+        }
     }
 
     /**

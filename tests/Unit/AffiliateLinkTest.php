@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Support\Affiliate;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class AffiliateLinkTest extends TestCase
@@ -93,6 +94,40 @@ class AffiliateLinkTest extends TestCase
         $this->assertStringContainsString('group_children=1', $destination);
         $this->assertStringContainsString('no_rooms=1', $destination);
         $this->assertStringContainsString('selected_currency=THB', $destination);
+    }
+
+    public function test_hotel_urls_get_default_stay_dates_30_days_ahead_for_7_nights(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-22 18:00:00', 'UTC'));
+
+        try {
+            $url = Affiliate::withStayDates('https://www.booking.com/hotel/th/foo.html');
+
+            $this->assertStringContainsString('checkin=2027-01-22', $url);
+            $this->assertStringContainsString('checkout=2027-01-29', $url);
+
+            $search = rawurldecode(substr(
+                Affiliate::bookingSearchUrl('Kata Beach', [], 'hotels-overview'),
+                strpos(Affiliate::bookingSearchUrl('Kata Beach', [], 'hotels-overview'), '&url=') + 5
+            ));
+
+            $this->assertStringContainsString('checkin=2027-01-22', $search);
+            $this->assertStringContainsString('checkout=2027-01-29', $search);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_stay_dates_keep_existing_dates_and_leave_other_booking_pages_untouched(): void
+    {
+        $dated = 'https://www.booking.com/hotel/th/foo.html?checkin=2027-02-01&checkout=2027-02-08';
+
+        $this->assertSame($dated, Affiliate::withStayDates($dated));
+
+        $attraction = 'https://www.booking.com/attractions/th/foo.html';
+
+        $this->assertSame($attraction, Affiliate::withStayDates($attraction));
+        $this->assertSame($attraction, Affiliate::wrap($attraction, 'activity-foo'));
     }
 
     public function test_sid_is_normalised_prefixed_and_limited(): void

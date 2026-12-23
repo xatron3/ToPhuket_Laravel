@@ -100,7 +100,7 @@ class ContentPusher
      * of the fields that differ for outdated entries.
      *
      * @param  array<int, Content>  $contents
-     * @return array<string, array{status: string, hash: ?string, changes: array<int, string>}>
+     * @return array<string, array{status: string, hash: ?string, changes: array<int, string>, values: array<string, mixed>}>
      */
     public function statuses(array $contents): array
     {
@@ -113,7 +113,7 @@ class ContentPusher
      * push endpoints only returns the whole-payload hash and omits `changes`.
      *
      * @param  array<int, Content>  $contents
-     * @return array{items: array<string, array{status: string, hash: ?string, changes: array<int, string>}>, detailed: bool}
+     * @return array{items: array<string, array{status: string, hash: ?string, changes: array<int, string>, values: array<string, mixed>}>, detailed: bool}
      */
     public function report(array $contents): array
     {
@@ -131,7 +131,7 @@ class ContentPusher
 
     /**
      * @param  array<int, Content>  $contents
-     * @return array{items: array<string, array{status: string, hash: ?string, changes: array<int, string>}>, detailed: bool}
+     * @return array{items: array<string, array{status: string, hash: ?string, changes: array<int, string>, values: array<string, mixed>}>, detailed: bool}
      */
     private function statusBatch(array $contents): array
     {
@@ -185,6 +185,7 @@ class ContentPusher
                     static fn ($change): ?string => is_string($change) && $change !== '' ? $change : null,
                     (array) ($item['changes'] ?? [])
                 ))),
+                'values' => $this->changeValues($item['values'] ?? []),
             ];
         }
 
@@ -193,6 +194,29 @@ class ContentPusher
         }
 
         return ['items' => $statuses, 'detailed' => $detailed];
+    }
+
+    /**
+     * Live values of the changed fields, keyed by part name. Older live sites
+     * omit this key, which simply leaves the diff unavailable.
+     *
+     * @return array<string, mixed>
+     */
+    private function changeValues(mixed $values): array
+    {
+        if (! is_array($values)) {
+            return [];
+        }
+
+        $clean = [];
+
+        foreach ($values as $part => $value) {
+            if (is_string($part) && $part !== '') {
+                $clean[$part] = $value;
+            }
+        }
+
+        return $clean;
     }
 
     private function client(): PendingRequest

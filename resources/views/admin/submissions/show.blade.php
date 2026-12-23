@@ -16,8 +16,8 @@
         <x-admin.card title="Message" icon="fa-envelope-open-text">
             <p class="whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{{ $submission->message }}</p>
             <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
-                @if($submission->email)
-                    <a href="mailto:{{ $submission->email }}?subject={{ rawurlencode('Re: your message to '.config('site.name')) }}" class="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-card text-sm font-medium text-white shadow-sm transition hover:bg-accent-dark">
+                @if($replyUrl = $submission->replyMailtoUrl())
+                    <a href="{{ $replyUrl }}" class="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-card text-sm font-medium text-white shadow-sm transition hover:bg-accent-dark" title="Opens your email app with the original message quoted for reference">
                         <i class="fa-solid fa-reply text-xs" aria-hidden="true"></i> Reply by email
                     </a>
                 @endif

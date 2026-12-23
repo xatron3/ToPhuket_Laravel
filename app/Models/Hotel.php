@@ -306,7 +306,7 @@ class Hotel extends Content
         $website = trim($this->metaString('hotel_website_url'));
 
         if (Affiliate::isBookingUrl($booking)) {
-            return Affiliate::wrap($booking, 'hotel-'.$this->slug);
+            return Affiliate::wrap(Affiliate::withStayDates($booking), 'hotel-'.$this->slug);
         }
 
         if (! Affiliate::enabled()) {
@@ -314,7 +314,7 @@ class Hotel extends Content
         }
 
         if (Affiliate::isBookingUrl($website)) {
-            return Affiliate::wrap($website, 'hotel-'.$this->slug);
+            return Affiliate::wrap(Affiliate::withStayDates($website), 'hotel-'.$this->slug);
         }
 
         $areas = collect($this->relatedCities())->pluck('title')->implode(' ');

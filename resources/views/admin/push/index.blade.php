@@ -215,6 +215,25 @@
                                     @if($groups === [])
                                         <p class="text-sm leading-relaxed text-slate-500">The live site did not report which fields differ. It may be running an older version of the push receiver &mdash; deploy the latest app code there and push again.</p>
                                     @else
+                                        @php
+                                            $hasDiff = collect($groups)->contains(
+                                                fn (array $group): bool => collect($group['items'])->contains(
+                                                    fn (array $change): bool => ! empty($change['diff'])
+                                                )
+                                            );
+                                        @endphp
+                                        @if($hasDiff)
+                                            <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-relaxed text-slate-500">
+                                                <span class="inline-flex items-center gap-1.5">
+                                                    <span class="rounded-sm bg-rose-100 px-1 font-medium text-rose-800 line-through decoration-rose-400">Removed</span>
+                                                    from the live copy
+                                                </span>
+                                                <span class="inline-flex items-center gap-1.5">
+                                                    <span class="rounded-sm bg-emerald-100 px-1 font-medium text-emerald-900">Added</span>
+                                                    on this site
+                                                </span>
+                                            </p>
+                                        @endif
                                         @foreach($groups as $group)
                                             <details open class="group/section overflow-hidden rounded-xl border border-slate-200 bg-white">
                                                 <summary class="flex cursor-pointer list-none items-center justify-between gap-2 bg-slate-50/80 px-3.5 py-2 font-ui text-[11px] font-semibold uppercase tracking-wider text-slate-600 [&::-webkit-details-marker]:hidden">
@@ -228,7 +247,7 @@
                                                     @foreach($group['items'] as $change)
                                                         <div class="grid gap-1 px-3.5 py-2.5 sm:grid-cols-[minmax(0,190px)_minmax(0,1fr)] sm:gap-3">
                                                             <dt class="font-ui text-xs font-semibold text-slate-600">{{ $change['label'] }}</dt>
-                                                            <dd class="min-w-0 break-words text-sm leading-relaxed text-slate-700">{{ $change['value'] }}</dd>
+                                                            <dd class="min-w-0 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">@if(! empty($change['diff']))@foreach($change['diff'] as $segment)@if($segment['type'] === 'added')<ins class="rounded-sm bg-emerald-100 px-0.5 text-emerald-900 no-underline">{{ $segment['text'] }}</ins>@elseif($segment['type'] === 'removed')<del class="rounded-sm bg-rose-100 px-0.5 text-rose-800 decoration-rose-400">{{ $segment['text'] }}</del>@else{{ $segment['text'] }}@endif{{ '' }}@endforeach{{ '' }}@else{{ $change['value'] }}@endif</dd>
                                                         </div>
                                                     @endforeach
                                                 </dl>

@@ -86,6 +86,41 @@ class ContentFingerprint
     }
 
     /**
+     * Raw payload values for the given part names (e.g. "title",
+     * "meta.address") so the pushing site can diff the live copy against its
+     * own copy without sending the whole payload back and forth.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  array<int, string>  $parts
+     * @return array<string, mixed>
+     */
+    public function partValues(array $payload, array $parts): array
+    {
+        $values = [];
+
+        foreach ($parts as $part) {
+            if (str_starts_with($part, 'meta.')) {
+                $values[$part] = $payload['meta'][substr($part, 5)] ?? null;
+
+                continue;
+            }
+
+            $values[$part] = match ($part) {
+                'robots' => [
+                    'noindex' => (bool) ($payload['robots_noindex'] ?? false),
+                    'nofollow' => (bool) ($payload['robots_nofollow'] ?? false),
+                ],
+                'type', 'slug', 'title', 'status', 'excerpt', 'content', 'view', 'menu_order',
+                'published_at', 'seo_title', 'seo_description', 'canonical_url', 'author',
+                'featured_image', 'faqs', 'terms' => $payload[$part] ?? null,
+                default => null,
+            };
+        }
+
+        return $values;
+    }
+
+    /**
      * Part names whose local fingerprint differs from the live fingerprint, in
      * payload order (meta fields last).
      *
@@ -116,10 +151,10 @@ class ContentFingerprint
     }
 
     /**
-     * Fingerprint hash and per-field parts of a content entry as it currently
-     * exists on this site.
+     * Fingerprint hash, per-field parts and the payload of a content entry as
+     * it currently exists on this site.
      *
-     * @return array{hash: string, parts: array<string, string>}
+     * @return array{hash: string, parts: array<string, string>, payload: array<string, mixed>}
      */
     public function forContentWithParts(Content $content): array
     {
@@ -128,6 +163,7 @@ class ContentFingerprint
         return [
             'hash' => $this->hash($payload),
             'parts' => $this->parts($payload),
+            'payload' => $payload,
         ];
     }
 
