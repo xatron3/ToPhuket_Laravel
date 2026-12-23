@@ -33,7 +33,7 @@ class SiteTest extends TestCase
         $this->assertSame(327, Content::query()->count());
         $this->assertSame(3776, ContentMeta::query()->count());
         $this->assertSame(675, Media::query()->count());
-        $this->assertSame(100, Term::query()->count());
+        $this->assertSame(103, Term::query()->count());
         $this->assertSame(1463, Faq::query()->count());
         $this->assertSame(175, Redirect::query()->count());
 

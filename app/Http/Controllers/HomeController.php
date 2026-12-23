@@ -46,7 +46,7 @@ class HomeController extends Controller
         $hotels = Hotel::query()->published()->with(['featuredImage', 'meta'])
             ->orderBy('title')->limit(4)->get();
 
-        $guides = Article::query()->published()->with(['featuredImage', 'categories'])
+        $guides = Article::query()->published()->with(['featuredImage', 'categories', 'author'])
             ->orderByDesc('published_at')->limit(6)->get();
 
         // Paid promotions lead their section while the campaign is live.

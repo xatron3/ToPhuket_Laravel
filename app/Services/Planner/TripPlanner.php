@@ -1011,7 +1011,7 @@ class TripPlanner
     {
         $posts = Article::query()
             ->published()
-            ->with(['featuredImage', 'terms', 'meta'])
+            ->with(['featuredImage', 'terms', 'meta', 'author'])
             ->orderByDesc('published_at')
             ->get();
 

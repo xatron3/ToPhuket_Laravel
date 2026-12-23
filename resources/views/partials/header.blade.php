@@ -29,37 +29,32 @@
     </div>
 
     <div class="border-b border-slate-200/80 bg-white/95 backdrop-blur">
-        <x-container class="relative flex h-20 items-center justify-between gap-4 xl:gap-6">
+        <x-container class="relative flex h-20 items-center justify-between gap-2 xl:gap-4">
             <a class="flex shrink-0 items-center gap-2" href="/" aria-label="{{ \App\Support\Site::name() }} home">
                 @if($logo['url'])
-                    <img src="{{ $logo['url'] }}" alt="{{ $logo['alt'] }}" class="h-11 w-auto">
+                    <img src="{{ $logo['url'] }}" alt="{{ $logo['alt'] }}" class="h-9 w-auto xl:h-10">
                 @else
                     <span class="font-card text-2xl font-bold tracking-tight text-brand-900">{{ \App\Support\Site::name() }}</span>
                 @endif
             </a>
 
-            <nav id="main-nav" class="absolute left-0 right-0 top-full z-50 hidden max-h-[calc(100vh-8rem)] w-full overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pb-6 pt-3 shadow-lift sm:px-6 lg:static lg:block lg:max-h-none lg:w-auto lg:flex-1 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none" aria-label="Primary navigation">
+            <nav id="main-nav" class="absolute left-0 right-0 top-full z-50 hidden max-h-[calc(100vh-8rem)] w-full overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pb-6 pt-3 shadow-lift sm:px-6 lg:static lg:block lg:min-w-0 lg:max-h-none lg:w-auto lg:flex-1 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none" aria-label="Primary navigation">
                 @include('partials.navigation', ['navigation' => $primaryNavigation])
             </nav>
 
-            <div class="flex shrink-0 items-center gap-2">
-                <a href="{{ route('planner.index') }}" aria-label="Trip planner" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white transition hover:bg-accent-dark md:hidden">
+            <div class="flex shrink-0 items-center gap-1.5">
+                <a href="{{ route('planner.index') }}" aria-label="Trip planner" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white transition hover:bg-accent-dark xl:hidden">
                     <i class="fa-solid fa-route text-sm" aria-hidden="true"></i>
                 </a>
-                <a href="{{ route('planner.index') }}" class="hidden h-10 items-center gap-1.5 rounded-full bg-accent px-4 font-card text-[13px] font-semibold text-white shadow-sm transition hover:bg-accent-dark md:inline-flex">
+                <a href="{{ route('planner.index') }}" class="hidden h-10 items-center gap-1.5 rounded-full bg-accent px-4 font-card text-[13px] font-semibold text-white shadow-sm transition hover:bg-accent-dark xl:inline-flex">
                     <i class="fa-solid fa-route text-xs" aria-hidden="true"></i> Plan a trip
                 </a>
                 <a href="/search" aria-label="Search" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-900 transition hover:bg-brand-600 hover:text-white">
                     <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
                 </a>
                 @auth
-                    <a href="{{ route('account.index') }}" aria-label="My account" class="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-3 text-brand-900 transition hover:border-brand-300 hover:bg-brand-50">
-                        @if(auth()->user()->avatar)
-                            <img src="{{ auth()->user()->avatar->url('thumbnail') }}" alt="" width="28" height="28" class="h-7 w-7 rounded-full object-cover">
-                        @else
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 font-ui text-[11px] font-semibold text-white">{{ auth()->user()->initials() }}</span>
-                        @endif
-                        <span class="hidden font-ui text-[13px] font-semibold sm:inline">{{ auth()->user()->firstName() }}</span>
+                    <a href="{{ route('account.index') }}" aria-label="My account" title="{{ auth()->user()->name }}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-ui text-[13px] font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25">
+                        {{ auth()->user()->initials() }}
                     </a>
                 @else
                     <a href="{{ route('account.login') }}" aria-label="Sign in" class="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 font-ui text-[13px] font-semibold text-brand-900 transition hover:border-brand-300 hover:bg-brand-50">

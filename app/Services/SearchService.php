@@ -415,7 +415,7 @@ class SearchService
     protected function rankedEntries(array $context): Collection
     {
         $contents = $this->candidateQuery($context)
-            ->with(['meta', 'terms', 'featuredImage'])
+            ->with(['meta', 'terms', 'featuredImage', 'author'])
             ->limit(self::MAX_CANDIDATES)
             ->get();
 

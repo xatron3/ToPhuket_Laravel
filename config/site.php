@@ -75,6 +75,20 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    // Display priority for blog card labels when a guide belongs to several
+    // topics; umbrella categories (Guides, Uncategorized) are skipped.
+    'blog_topic_priority' => [
+        'beaches-islands',
+        'where-to-stay',
+        'food',
+        'activities',
+        'nightlife',
+        'weather-guides',
+        'travel-tips',
+        'laws-regulations',
+        'cannabis',
+    ],
+
     // Practical groupings used by the /cities/ overview page. City slugs are
     // listed instead of IDs so the mapping stays readable if content is re-imported.
     'city_regions' => [

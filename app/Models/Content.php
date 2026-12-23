@@ -55,6 +55,14 @@ class Content extends Model
         'restaurant' => 'Restaurants',
     ];
 
+    /**
+     * Category slugs that act as catch-all buckets on the blog rather than
+     * browsable topics. They are skipped when picking a display category.
+     *
+     * @var array<int, string>
+     */
+    public const BLOG_UMBRELLA_CATEGORIES = ['guides', 'uncategorized'];
+
     public function getRouteKeyName(): string
     {
         return 'slug';
@@ -471,6 +479,53 @@ class Content extends Model
     public function typeLabel(): string
     {
         return self::TYPE_LABELS[$this->type] ?? ucfirst((string) $this->type);
+    }
+
+    /**
+     * Most specific category name for cards and labels. Umbrella categories
+     * (Guides, Uncategorized) are skipped unless nothing else is set.
+     */
+    public function primaryCategoryName(): ?string
+    {
+        $categories = $this->relationLoaded('terms') ? $this->categoryList() : collect();
+
+        if ($categories->isEmpty() && $this->relationLoaded('categories')) {
+            $categories = $this->categories;
+        }
+
+        if ($categories->isEmpty()) {
+            return null;
+        }
+
+        $topics = $categories->reject(
+            fn (Term $term): bool => in_array((string) $term->slug, self::BLOG_UMBRELLA_CATEGORIES, true)
+        );
+
+        if ($topics->isEmpty()) {
+            return $categories
+                ->first(fn (Term $term): bool => (string) $term->slug !== 'uncategorized')?->name;
+        }
+
+        foreach ((array) config('site.blog_topic_priority', []) as $slug) {
+            $match = $topics->first(fn (Term $term): bool => (string) $term->slug === $slug);
+
+            if ($match) {
+                return $match->name;
+            }
+        }
+
+        return $topics->first()->name;
+    }
+
+    /**
+     * Plain-text summary for cards: the stored excerpt, or the start of the
+     * body when no excerpt has been written.
+     */
+    public function summary(int $limit = 160): string
+    {
+        $excerpt = trim((string) $this->excerpt);
+
+        return Html::plainText($excerpt !== '' ? $excerpt : (string) $this->content, $limit);
     }
 
     /**

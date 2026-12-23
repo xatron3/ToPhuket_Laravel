@@ -62,7 +62,7 @@ class Promotions
 
         $contents = $class::query()
             ->published()
-            ->with(['featuredImage', 'meta', 'terms', 'categories'])
+            ->with(['featuredImage', 'meta', 'terms', 'categories', 'author'])
             ->whereIn('id', $ids)
             ->get()
             ->keyBy('id');

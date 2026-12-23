@@ -11,12 +11,14 @@ use App\Models\Content;
 use App\Models\Hotel;
 use App\Models\Restaurant;
 use App\Models\Review;
+use App\Models\Term;
 use App\Services\MapService;
 use App\Services\SeoBuilder;
 use App\Support\Ads;
 use App\Support\Html;
 use App\Support\Promotions;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class ContentController extends Controller
@@ -192,6 +194,10 @@ class ContentController extends Controller
     {
         $view = $page->customView();
 
+        if ($view === 'pages.blog') {
+            return $this->blogOverviewData($page);
+        }
+
         if ($view === 'pages.restaurant-guide') {
             $city = City::query()->with(['meta', 'featuredImage'])->find((int) $page->metaString('rg_city'));
             $featuredIds = $page->metaIds('rg_featured_restaurants');
@@ -237,12 +243,205 @@ class ContentController extends Controller
     }
 
     /**
+     * Data for the blog hub: topic categories, editor's picks, filters and a
+     * paginated archive of every published guide.
+     *
+     * @return array<string, mixed>
+     */
+    protected function blogOverviewData(Content $page): array
+    {
+        $posts = Article::query()
+            ->published()
+            ->with(['featuredImage', 'categories', 'author'])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->get();
+
+        // Paid promotions lead the archive while their campaign is live.
+        $promoted = Promotions::content('post');
+        $promotedIds = $promoted->pluck('id')->all();
+
+        if ($promoted->isNotEmpty()) {
+            $posts = $promoted
+                ->concat($posts->reject(fn (Content $post): bool => in_array($post->id, $promotedIds, true)))
+                ->unique('id')
+                ->values();
+        }
+
+        // Topic categories: umbrella buckets (Guides, Uncategorized) and empty
+        // categories are left out so every tile leads somewhere useful.
+        $categories = Term::query()
+            ->where('taxonomy', 'category')
+            ->whereNotIn('slug', Content::BLOG_UMBRELLA_CATEGORIES)
+            ->orderBy('name')
+            ->get()
+            ->map(function (Term $term) use ($posts) {
+                $members = $posts
+                    ->filter(fn (Content $post): bool => $post->categories->contains('id', $term->id))
+                    ->values();
+
+                if ($members->isEmpty()) {
+                    return null;
+                }
+
+                $sample = $members->first(fn (Content $post): bool => $post->featuredImage !== null);
+
+                return [
+                    'slug' => (string) $term->slug,
+                    'name' => (string) $term->name,
+                    'count' => $members->count(),
+                    'image' => $sample?->featuredImage,
+                ];
+            })
+            ->filter()
+            ->sortByDesc('count')
+            ->values();
+
+        $filters = [
+            'q' => trim((string) request('q', '')),
+            'category' => (string) request('category', ''),
+        ];
+
+        if ($filters['category'] !== '' && ! $categories->contains('slug', $filters['category'])) {
+            $filters['category'] = '';
+        }
+
+        $filtered = $posts->filter(function (Content $post) use ($filters) {
+            if ($filters['category'] !== '' && ! $post->categories->contains('slug', $filters['category'])) {
+                return false;
+            }
+
+            if ($filters['q'] !== '' && ! $this->matchesSearch([
+                (string) $post->title,
+                $post->summary(400),
+                ...$post->categories->pluck('name')->all(),
+            ], $filters['q'])) {
+                return false;
+            }
+
+            return true;
+        })->values();
+
+        $perPage = 9;
+        $total = $filtered->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $currentPage = min(max(1, (int) request('page', 1)), $lastPage);
+
+        $guides = new LengthAwarePaginator(
+            $filtered->forPage($currentPage, $perPage)->values(),
+            $total,
+            $perPage,
+            $currentPage,
+            ['path' => $page->urlPath(), 'pageName' => 'page']
+        );
+        $guides->withQueryString();
+
+        $featuredIds = $page->metaIds('blog_featured_posts');
+        $featured = $posts
+            ->filter(fn (Content $post): bool => $featuredIds !== [] && in_array($post->id, $featuredIds, true))
+            ->sortBy(fn (Content $post): int => (int) array_search($post->id, $featuredIds, true))
+            ->values();
+
+        if ($featured->isEmpty()) {
+            $featured = $posts->take(3)->values();
+        }
+
+        $intro = $this->blogIntro($page);
+
+        return [
+            'posts' => $posts,
+            'categories' => $categories,
+            'guides' => $guides,
+            'featured' => $featured->take(3)->values(),
+            'featuredTitle' => $page->metaString('blog_featured_title') ?: "Editor's Picks",
+            'filters' => $filters,
+            'promotedIds' => $promotedIds,
+            'weatherMonths' => $this->weatherGuideMonths($posts),
+            'stats' => [
+                'guides' => $posts->count(),
+                'topics' => $categories->count(),
+                'authors' => $posts->pluck('author_id')->filter()->unique()->count(),
+                'updated' => $posts->pluck('published_at')->filter()->max()?->format('M Y') ?? '',
+            ],
+            'eyebrow' => $page->metaString('blog_hero_eyebrow') ?: 'Phuket travel blog',
+            'intro' => $intro,
+            'seoClosing' => $page->metaString('blog_seo_closing'),
+            'heroImage' => $page->featuredImage ?? $posts->first()?->featuredImage,
+        ];
+    }
+
+    /**
+     * Short hero intro for the blog: the editable blog_intro field when set,
+     * otherwise the opening paragraph of the page copy trimmed to two sentences
+     * so legacy hub sections never end up in the hero.
+     */
+    protected function blogIntro(Content $page): string
+    {
+        $intro = trim($page->metaString('blog_intro'));
+
+        if ($intro !== '') {
+            return $intro;
+        }
+
+        if (preg_match('/<p\b[^>]*>(.*?)<\/p>/is', (string) $page->content, $match)) {
+            $text = Html::plainText('<p>'.$match[1].'</p>', 0);
+            $sentences = preg_split('/(?<=[.!?])\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $short = implode(' ', array_slice($sentences, 0, 2));
+
+            if ($short !== '') {
+                return '<p>'.e($short).'</p>';
+            }
+        }
+
+        return '<p>Practical, up-to-date Phuket travel guides covering beaches, food, nightlife, where to stay, weather and the practical details that make a trip easier.</p>';
+    }
+
+    /**
+     * Month-by-month weather guide links (January to December).
+     *
+     * @param  Collection<int, Content>  $posts
+     * @return \Illuminate\Support\Collection<int, array{label: string, url: string}>
+     */
+    protected function weatherGuideMonths(Collection $posts): \Illuminate\Support\Collection
+    {
+        $months = [
+            'january' => 1, 'february' => 2, 'march' => 3, 'april' => 4,
+            'may' => 5, 'june' => 6, 'july' => 7, 'august' => 8,
+            'september' => 9, 'october' => 10, 'november' => 11, 'december' => 12,
+        ];
+
+        return $posts
+            ->map(function (Content $post) use ($months) {
+                if (! preg_match('/^phuket-weather-guide-([a-z]+)$/', (string) $post->slug, $match)) {
+                    return null;
+                }
+
+                $key = $match[1];
+
+                if (! isset($months[$key])) {
+                    return null;
+                }
+
+                return [
+                    'order' => $months[$key],
+                    'label' => ucfirst($key),
+                    'url' => $post->urlPath(),
+                ];
+            })
+            ->filter()
+            ->unique('order')
+            ->sortBy('order')
+            ->values()
+            ->map(fn (array $month): array => ['label' => $month['label'], 'url' => $month['url']]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     protected function restaurantsOverviewData(Content $page): array
     {
         $guideIds = $page->metaIds('ro_featured_restaurants_posts');
-        $guides = Article::query()->published()->with(['featuredImage', 'categories'])
+        $guides = Article::query()->published()->with(['featuredImage', 'categories', 'author'])
             ->whereIn('id', $guideIds)->get()
             ->sortBy(fn (Article $item) => array_search($item->id, $guideIds))
             ->values();
@@ -328,7 +527,7 @@ class ContentController extends Controller
             ->values();
 
         $postIds = $page->metaIds('ao_featured_posts');
-        $featuredPosts = Article::query()->published()->with(['featuredImage', 'categories'])
+        $featuredPosts = Article::query()->published()->with(['featuredImage', 'categories', 'author'])
             ->whereIn('id', $postIds)->get()
             ->sortBy(fn (Article $item) => array_search($item->id, $postIds))
             ->values();
@@ -413,7 +612,7 @@ class ContentController extends Controller
             ->values();
 
         $postIds = $page->metaIds('kho_featured_posts');
-        $featuredPosts = Article::query()->published()->with(['featuredImage', 'categories'])
+        $featuredPosts = Article::query()->published()->with(['featuredImage', 'categories', 'author'])
             ->whereIn('id', $postIds)->get()
             ->sortBy(fn (Article $item) => array_search($item->id, $postIds))
             ->values();
@@ -585,7 +784,7 @@ class ContentController extends Controller
 
         $guideIds = $page->metaIds('bo_featured_posts');
         $guideSlugs = ['best-phuket-beaches-hidden-gems', 'quiet-beaches-phuket-families', 'best-island-hopping-tours-phuket'];
-        $guideQuery = Article::query()->published()->with(['featuredImage', 'categories']);
+        $guideQuery = Article::query()->published()->with(['featuredImage', 'categories', 'author']);
         $guideQuery = $guideIds !== []
             ? $guideQuery->whereIn('id', $guideIds)
             : $guideQuery->whereIn('slug', $guideSlugs);
@@ -739,12 +938,12 @@ class ContentController extends Controller
         $cityIds = $cities->pluck('id')->all();
 
         if ($guideIds !== []) {
-            $guides = Article::query()->published()->with(['featuredImage', 'categories'])
+            $guides = Article::query()->published()->with(['featuredImage', 'categories', 'author'])
                 ->whereIn('id', $guideIds)->get()
                 ->sortBy(fn (Article $article) => (int) array_search($article->id, $guideIds))
                 ->filter()->values();
         } else {
-            $guides = Article::query()->published()->with(['featuredImage', 'categories'])
+            $guides = Article::query()->published()->with(['featuredImage', 'categories', 'author'])
                 ->orderByDesc('published_at')->get()
                 ->filter(fn (Article $article) => $article->slug === 'where-to-stay-in-phuket'
                     || array_intersect($article->metaIds('city'), $cityIds) !== [])
@@ -850,7 +1049,7 @@ class ContentController extends Controller
 
         $guideIds = $page->metaIds('cbo_featured_posts');
         $guideSlugs = ['best-clubs-on-bangla-road-patong', 'rooftop-bars-patong', 'best-beach-clubs-in-patong'];
-        $guideQuery = Article::query()->published()->with(['featuredImage', 'categories']);
+        $guideQuery = Article::query()->published()->with(['featuredImage', 'categories', 'author']);
         $guideQuery = $guideIds !== []
             ? $guideQuery->whereIn('id', $guideIds)
             : $guideQuery->whereIn('slug', $guideSlugs);
@@ -991,7 +1190,7 @@ class ContentController extends Controller
             ->where('type', 'post')
             ->where('id', '!=', $post->id)
             ->when($categoryIds !== [], fn ($query) => $query->whereHas('terms', fn ($terms) => $terms->whereIn('terms.id', $categoryIds)))
-            ->with(['featuredImage', 'categories'])
+            ->with(['featuredImage', 'categories', 'author'])
             ->orderByDesc('published_at')
             ->limit(3)
             ->get();

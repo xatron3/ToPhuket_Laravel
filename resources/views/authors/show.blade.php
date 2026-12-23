@@ -109,7 +109,7 @@
                             </div>
                             <div class="mt-6 grid gap-6 sm:grid-cols-2">
                                 @foreach($posts as $item)
-                                    @include('partials.cards.blog', ['item' => $item])
+                                    @include('partials.cards.blog', ['item' => $item, 'showAuthor' => false])
                                 @endforeach
                             </div>
                             @if($posts->hasPages())

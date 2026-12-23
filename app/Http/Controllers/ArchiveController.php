@@ -45,7 +45,7 @@ class ArchiveController extends Controller
         $posts = $termModel->contents()
             ->whereIn('contents.type', $types)
             ->published()
-            ->with(['featuredImage', 'categories', 'meta'])
+            ->with(['featuredImage', 'categories', 'meta', 'author'])
             ->orderByDesc('published_at')
             ->get();
 

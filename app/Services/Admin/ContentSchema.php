@@ -30,6 +30,7 @@ class ContentSchema
         'pages.beaches-overview' => 'Beaches overview (pages.beaches-overview)',
         'pages.clubs-overview' => 'Clubs & bars overview (pages.clubs-overview)',
         'pages.cities-overview' => 'Cities overview (pages.cities-overview)',
+        'pages.blog' => 'Blog overview (pages.blog)',
         'pages.restaurant-guide' => 'Restaurant guide (pages.restaurant-guide)',
     ];
 
@@ -515,6 +516,13 @@ class ContentSchema
                 self::relation('cbo_featured_clubs', 'Featured clubs & bars', 'club'),
                 self::relation('cbo_featured_posts', 'Featured guides', 'post'),
             ], 'Used when the page view is pages.clubs-overview.'),
+            self::section('Blog overview (pages.blog view)', [
+                self::text('blog_hero_eyebrow', 'Hero eyebrow'),
+                self::html('blog_intro', 'Hero intro'),
+                self::html('blog_seo_closing', 'SEO closing copy'),
+                self::text('blog_featured_title', "Editor's picks heading"),
+                self::relation('blog_featured_posts', "Editor's picks", 'post'),
+            ], 'Used when the page view is pages.blog. Editor\'s picks default to the three newest guides.'),
             self::section('Restaurant guide (pages.restaurant-guide view)', [
                 self::html('rg_intro', 'Hero intro'),
                 self::html('rg_about_dining', 'About dining'),

@@ -26,6 +26,7 @@ class City extends Content
         $id = (string) $this->id;
 
         return (new Article)->newQuery()->published()
+            ->with('author')
             ->get()
             ->filter(fn (Article $article) => in_array($id, array_map('strval', $article->metaIds('city')), true))
             ->values()

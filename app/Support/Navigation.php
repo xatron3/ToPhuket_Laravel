@@ -29,6 +29,7 @@ class Navigation
             ['label' => 'Karon', 'url' => '/karon/'],
             ['label' => 'Patong', 'url' => '/patong/'],
             ['label' => 'Bangla Road', 'url' => '/bangla-road-patong-beach/'],
+            ['label' => 'Our Writers', 'url' => '/authors/'],
             ['label' => 'Advertise', 'url' => '/advertise/'],
         ];
     }

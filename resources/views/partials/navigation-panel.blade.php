@@ -4,9 +4,9 @@
     $chips = $item['chips'] ?? [];
 @endphp
 
-<div class="lg:mx-auto lg:w-full lg:max-w-7xl lg:px-8">
+<div class="lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8">
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lift lg:rounded-3xl">
-        <div class="grid lg:grid-cols-[220px_minmax(0,1fr)_300px] xl:grid-cols-[260px_minmax(0,1fr)_360px]">
+        <div class="grid lg:grid-cols-[220px_minmax(0,1fr)_300px] xl:grid-cols-[240px_minmax(0,1fr)_320px]">
             {{-- Intro panel --}}
             <div class="relative isolate overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 p-5 text-white lg:p-6">
                 <div class="pointer-events-none absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full bg-sun/25 blur-2xl"></div>

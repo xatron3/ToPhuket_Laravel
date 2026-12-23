@@ -6,6 +6,7 @@ use App\Http\Middleware\NormalizeTrailingSlash;
 use App\Models\Article;
 use App\Models\Media;
 use App\Models\User;
+use App\Support\Navigation;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -124,6 +125,20 @@ class AuthorProfileTest extends TestCase
         $response->assertSee('"@type":"Article"', false);
         $response->assertSee('"author":{"@type":"Person","name":"Test Writer"', false);
         $response->assertSee('"@id":"'.$base.'/author/test-writer/#person","url":"'.$base.'/author/test-writer/"', false);
+    }
+
+    public function test_post_cards_and_primary_navigation_link_to_author_profiles(): void
+    {
+        $author = $this->author();
+        $this->createPost($author, 'Card Byline Guide', 'card-byline-guide');
+
+        $this->getPage('/blog/')
+            ->assertOk()
+            ->assertSee('Card Byline Guide')
+            ->assertSee('href="/author/test-writer/"', false)
+            ->assertSee('Test Writer');
+
+        $this->assertContains('/authors/', array_column(Navigation::topbar(), 'url'));
     }
 
     public function test_non_author_and_unknown_profiles_return_not_found(): void
