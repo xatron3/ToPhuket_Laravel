@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Categorised search autocomplete for every search box on the page.
     initSearchAutocomplete();
 
-    // Leaflet maps rendered by the <x-map> component.
+    // Interactive maps rendered by the <x-map> component.
     initMaps();
 
     // Star rating picker: highlight every star up to the selected/hovered one.

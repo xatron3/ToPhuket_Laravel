@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Content;
 use App\Models\FormSubmission;
+use App\Models\NotFoundLog;
 use App\Models\Review;
 use App\Support\Settings;
 use Illuminate\Support\Facades\View;
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
                     ->all(),
                 'messages' => FormSubmission::query()->count(),
                 'pending_reviews' => Review::query()->pending()->count(),
+                'not_found' => NotFoundLog::query()->count(),
             ]);
         });
     }

@@ -9,16 +9,20 @@ use App\Models\Faq;
 use App\Models\Media;
 use App\Models\Redirect;
 use App\Models\Term;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
  * Smoke tests for the site. They are read-only and run against the content
- * database.
+ * database; the transaction rolls back the 404 log rows the missing-page
+ * smoke test would otherwise leave behind.
  */
 class SiteTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -30,11 +34,11 @@ class SiteTest extends TestCase
 
     public function test_content_is_seeded(): void
     {
-        $this->assertSame(327, Content::query()->count());
-        $this->assertSame(3776, ContentMeta::query()->count());
-        $this->assertSame(675, Media::query()->count());
+        $this->assertSame(339, Content::query()->count());
+        $this->assertSame(4170, ContentMeta::query()->count());
+        $this->assertSame(719, Media::query()->count());
         $this->assertSame(103, Term::query()->count());
-        $this->assertSame(1463, Faq::query()->count());
+        $this->assertSame(1535, Faq::query()->count());
         $this->assertSame(175, Redirect::query()->count());
 
         $published = Content::query()->published()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type')->all();
@@ -44,8 +48,8 @@ class SiteTest extends TestCase
         $this->assertSame(33, (int) $published['beach']);
         $this->assertSame(51, (int) $published['activity']);
         $this->assertSame(14, (int) $published['city']);
-        $this->assertSame(22, (int) $published['club']);
-        $this->assertSame(52, (int) $published['hotel']);
+        $this->assertSame(26, (int) $published['club']);
+        $this->assertSame(60, (int) $published['hotel']);
         $this->assertSame(70, (int) $published['restaurant']);
 
         foreach (['post_meta', 'settings', 'elementor_templates', 'acf_fields'] as $legacyTable) {
@@ -341,7 +345,7 @@ class SiteTest extends TestCase
 
         $this->getPage('/phuket-clubs-bars/?type=nightclub')
             ->assertOk()
-            ->assertSee('Showing <strong class="text-brand-900">7</strong> of 22 venues', false);
+            ->assertSee('Showing <strong class="text-brand-900">8</strong> of 26 venues', false);
 
         $this->getPage('/phuket-clubs-bars/?q=zzzznotathing')
             ->assertOk()

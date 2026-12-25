@@ -7,6 +7,7 @@ use App\Models\AdOrder;
 use App\Models\Content;
 use App\Models\FormSubmission;
 use App\Models\Media;
+use App\Models\NotFoundLog;
 use App\Models\Redirect;
 use App\Models\Review;
 use App\Models\Term;
@@ -43,6 +44,7 @@ class DashboardController extends Controller
             ['label' => 'Media files', 'value' => Media::query()->count(), 'icon' => 'fa-images', 'url' => route('admin.media.index')],
             ['label' => 'Terms', 'value' => Term::query()->count(), 'icon' => 'fa-tags', 'url' => route('admin.terms.index')],
             ['label' => 'Redirects', 'value' => Redirect::query()->count(), 'icon' => 'fa-arrows-turn-right', 'url' => route('admin.redirects.index')],
+            ['label' => '404 log', 'value' => NotFoundLog::query()->count(), 'icon' => 'fa-link-slash', 'url' => route('admin.not-found.index')],
             ['label' => 'Reviews', 'value' => Review::query()->count(), 'icon' => 'fa-star', 'url' => route('admin.reviews.index')],
             ['label' => 'Ad orders', 'value' => AdOrder::query()->count(), 'icon' => 'fa-receipt', 'url' => route('admin.advertise.orders.index')],
         ];

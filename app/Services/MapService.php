@@ -7,7 +7,7 @@ use App\Support\Html;
 use Illuminate\Support\Str;
 
 /**
- * Builds marker payloads for the Leaflet maps.
+ * Builds marker payloads for the MapLibre maps.
  *
  * Places are plotted from the `latitude` / `longitude` custom fields on
  * content items. The homepage explorer uses every published place that has
@@ -60,9 +60,9 @@ class MapService
         $items = Content::query()
             ->published()
             ->whereIn('type', array_keys(self::TYPES))
-            ->with('meta')
+            ->with(['meta', 'featuredImage:id,file_path,sizes,alt,title'])
             ->orderBy('title')
-            ->get(['id', 'type', 'title', 'slug', 'excerpt']);
+            ->get(['id', 'type', 'title', 'slug', 'excerpt', 'featured_image_id']);
 
         $markers = [];
 
@@ -111,9 +111,9 @@ class MapService
             ->published()
             ->whereIn('type', array_keys(self::TYPES))
             ->whereKeyNot($content->getKey() ?? 0)
-            ->with('meta')
+            ->with(['meta', 'featuredImage:id,file_path,sizes,alt,title'])
             ->orderBy('title')
-            ->get(['id', 'type', 'title', 'slug', 'excerpt']);
+            ->get(['id', 'type', 'title', 'slug', 'excerpt', 'featured_image_id']);
 
         $nearby = [];
 
@@ -210,6 +210,7 @@ class MapService
             'icon' => self::TYPES[$content->type]['icon'],
             'title' => trim((string) $content->title),
             'summary' => $this->summaryFor($content),
+            'image' => $content->featuredImageUrl('medium'),
             'url' => $content->urlPath(),
             'lat' => $lat,
             'lng' => $lng,

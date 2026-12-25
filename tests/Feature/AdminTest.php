@@ -565,6 +565,7 @@ class AdminTest extends TestCase
             route('admin.redirects.index'),
             route('admin.redirects.create'),
             route('admin.redirects.edit', $redirect->id),
+            route('admin.not-found.index'),
             route('admin.submissions.index'),
             route('admin.submissions.show', $submission->id),
             route('admin.reviews.index'),

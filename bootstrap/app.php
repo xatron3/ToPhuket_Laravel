@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\NotFoundController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\NormalizeTrailingSlash;
 use App\Http\Middleware\RedirectLegacy;
@@ -8,6 +9,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -49,6 +51,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        // Every missing page is logged for the admin 404 report and gets the
+        // helpful 404 page that searches and links visitors onward.
+        $exceptions->render(
+            fn (NotFoundHttpException $exception, Request $request) => app(NotFoundController::class)($request, $exception)
         );
     })->create();
 

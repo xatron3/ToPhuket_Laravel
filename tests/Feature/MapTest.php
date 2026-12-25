@@ -9,8 +9,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
- * Leaflet map smoke tests. They are read-only and run against the content
- * database.
+ * Map smoke tests. They are read-only and run against the content database.
  */
 class MapTest extends TestCase
 {
@@ -71,7 +70,7 @@ class MapTest extends TestCase
         $response->assertSee('data-map-filter="restaurant"', false);
         $response->assertSee('data-map-filter="activity"', false);
         $response->assertSee('data-map-filter="club"', false);
-        $response->assertSee('leaflet@1.9.4', false);
+        $response->assertSee('tiles.openfreemap.org', false);
         $response->assertDontSee('google.com/maps', false);
 
         $configs = $this->mapConfigs($response->getContent());
@@ -109,7 +108,7 @@ class MapTest extends TestCase
         $this->assertEqualsWithDelta(98.29487, $markersByUrl['/beaches/patong-beach/']['lng'], 0.0001);
     }
 
-    public function test_content_pages_render_leaflet_maps_without_google_maps(): void
+    public function test_content_pages_render_maps_without_google_maps(): void
     {
         $pages = [
             '/beaches/patong-beach/' => ['type' => 'beach', 'zoom' => 14],
@@ -123,8 +122,8 @@ class MapTest extends TestCase
             $response = $this->getPage($url);
 
             $response->assertOk();
-            $response->assertSee('leaflet@1.9.4', false);
             $response->assertSee('data-map', false);
+            $response->assertSee('tiles.openfreemap.org', false);
             $response->assertSee('data-map-filter="all"', false);
             $response->assertSee('data-map-filter="'.$expected['type'].'"', false);
             $response->assertDontSee('google.com/maps', false);
@@ -153,6 +152,27 @@ class MapTest extends TestCase
             $this->assertEqualsWithDelta($primary['lng'], $config['center'][1], 0.00001);
             $this->assertCount(1, array_filter($config['markers'], static fn (array $marker) => ! empty($marker['primary'])));
         }
+    }
+
+    public function test_map_markers_include_a_thumbnail_for_the_popup_card(): void
+    {
+        $service = app(MapService::class);
+        $content = Content::query()->published()->where('slug', 'patong-beach')->firstOrFail();
+
+        $marker = $service->marker($content);
+
+        $this->assertNotNull($marker);
+        $this->assertArrayHasKey('image', $marker);
+        $this->assertStringStartsWith('/storage/uploads/', $marker['image']);
+
+        $markersByUrl = [];
+
+        foreach ($service->homepage()['markers'] as $homepageMarker) {
+            $markersByUrl[$homepageMarker['url']] = $homepageMarker;
+        }
+
+        $this->assertArrayHasKey('/beaches/patong-beach/', $markersByUrl);
+        $this->assertSame($marker['image'], $markersByUrl['/beaches/patong-beach/']['image']);
     }
 
     public function test_single_page_map_centers_on_the_place_marker(): void

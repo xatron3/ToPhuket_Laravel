@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\GoogleReviewController;
 use App\Http\Controllers\Admin\HotelImportController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MonthlyGuideController;
+use App\Http\Controllers\Admin\NotFoundLogController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PushController;
 use App\Http\Controllers\Admin\RedirectController;
@@ -92,6 +93,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('redirects/{id}/edit', [RedirectController::class, 'edit'])->whereNumber('id')->name('redirects.edit');
         Route::put('redirects/{id}', [RedirectController::class, 'update'])->whereNumber('id')->name('redirects.update');
         Route::delete('redirects/{id}', [RedirectController::class, 'destroy'])->whereNumber('id')->name('redirects.destroy');
+
+        /* 404 log: missing URLs visitors requested */
+        Route::get('not-found', [NotFoundLogController::class, 'index'])->name('not-found.index');
+        Route::delete('not-found', [NotFoundLogController::class, 'clear'])->name('not-found.clear');
+        Route::delete('not-found/{id}', [NotFoundLogController::class, 'destroy'])->whereNumber('id')->name('not-found.destroy');
 
         /* Contact form submissions */
         Route::get('submissions', [FormSubmissionController::class, 'index'])->name('submissions.index');

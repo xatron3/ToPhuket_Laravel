@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\NotFoundLog;
 use App\Models\Redirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,10 +32,16 @@ class RedirectController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        // Prefilled when the form is opened from an entry in the 404 log.
+        $fromPath = trim((string) $request->query('from_path', ''));
+
         return view('admin.redirects.form', [
-            'redirect' => new Redirect(['status_code' => 301]),
+            'redirect' => new Redirect([
+                'status_code' => 301,
+                'from_path' => $fromPath !== '' ? Redirect::normalizePath($fromPath) : null,
+            ]),
             'action' => route('admin.redirects.store'),
         ]);
     }
@@ -97,5 +104,8 @@ class RedirectController extends Controller
         }
 
         $redirect->fill($data)->save();
+
+        // A redirect for a logged missing page resolves its 404 log entry.
+        NotFoundLog::query()->where('path', $redirect->from_path)->delete();
     }
 }

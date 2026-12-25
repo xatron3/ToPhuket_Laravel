@@ -17,6 +17,7 @@
     $counts = $navCounts['content'] ?? [];
     $messageCount = (int) ($navCounts['messages'] ?? 0);
     $pendingReviews = (int) ($navCounts['pending_reviews'] ?? 0);
+    $missingCount = (int) ($navCounts['not_found'] ?? 0);
     $groupLabel = 'px-3 pb-1 pt-5 font-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400';
 @endphp
 <!DOCTYPE html>
@@ -87,6 +88,7 @@
                 <x-admin.nav-link :href="route('admin.media.index')" icon="fa-images" :active="str_starts_with($routeName, 'admin.media.')">Media</x-admin.nav-link>
                 <x-admin.nav-link :href="route('admin.terms.index')" icon="fa-tags" :active="str_starts_with($routeName, 'admin.terms.')">Categories &amp; tags</x-admin.nav-link>
                 <x-admin.nav-link :href="route('admin.redirects.index')" icon="fa-arrows-turn-right" :active="str_starts_with($routeName, 'admin.redirects.')">Redirects</x-admin.nav-link>
+                <x-admin.nav-link :href="route('admin.not-found.index')" icon="fa-link-slash" :active="str_starts_with($routeName, 'admin.not-found.')" :badge="$missingCount > 0 ? (string) $missingCount : null">404 log</x-admin.nav-link>
             </div>
 
             <p class="{{ $groupLabel }}">Audience</p>

@@ -58,7 +58,6 @@ return [
     /* ------------------------------------------------------------------
      | Karon, Kata and Kata Noi
      | ------------------------------------------------------------------ */
-    ['name' => 'Centara Grand Beach Resort Phuket', 'area' => 'karon', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort at the north end of Karon Beach.'],
     ['name' => 'Hilton Phuket Arcadia Resort & Spa', 'area' => 'karon', 'stars' => 5, 'type' => 'resort', 'note' => 'Large beachfront resort with extensive gardens and pools.'],
     ['name' => 'Horizon Karon Beach Resort & Spa', 'area' => 'karon', 'stars' => 4, 'type' => 'resort', 'note' => 'Resort directly across the road from Karon Beach.'],
     ['name' => 'Le Meridien Phuket Beach Resort', 'area' => 'karon', 'stars' => 5, 'type' => 'resort', 'note' => 'Private beach cove between Karon and Patong.'],
@@ -98,7 +97,6 @@ return [
     /* ------------------------------------------------------------------
      | Kamala, Surin, Bang Tao, Layan and Naithon
      | ------------------------------------------------------------------ */
-    ['name' => 'InterContinental Phuket Resort', 'area' => 'kamala', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury beachfront resort in Kamala.'],
     ['name' => 'Hyatt Regency Phuket Resort', 'area' => 'kamala', 'stars' => 5, 'type' => 'resort', 'note' => 'Hillside resort overlooking Kamala Bay.'],
     ['name' => 'Sunwing Kamala Beach', 'area' => 'kamala', 'stars' => 4, 'type' => 'resort', 'note' => 'Family resort on Kamala Beach.'],
     ['name' => 'Novotel Phuket Kamala Beach', 'area' => 'kamala', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront resort in Kamala.'],
@@ -114,7 +112,6 @@ return [
     ['name' => 'Manathai Surin Phuket', 'area' => 'surin', 'stars' => 4, 'type' => 'resort', 'note' => 'Boutique resort near Surin Beach.'],
     ['name' => 'Novotel Phuket Surin Beach Resort', 'area' => 'surin', 'stars' => 4, 'type' => 'resort', 'note' => 'Family resort near Surin Beach.'],
     ['name' => 'The Quarter Phuket Resort', 'area' => 'surin', 'stars' => 4, 'type' => 'resort', 'note' => 'Modern resort near Surin Beach.'],
-    ['name' => 'Dusit Thani Laguna Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort in the Laguna Bang Tao complex.'],
     ['name' => 'Angsana Laguna Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort in Laguna Bang Tao.'],
     ['name' => 'SAii Laguna Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort in Laguna Bang Tao.'],
     ['name' => 'The Pavilions Phuket', 'area' => 'bang-tao', 'stars' => 5, 'type' => 'resort', 'note' => 'Private pool villas on the hillside between Bang Tao and Layan.'],
@@ -132,13 +129,11 @@ return [
     /* ------------------------------------------------------------------
      | Mai Khao, Nai Yang, Phuket Airport and Thalang
      | ------------------------------------------------------------------ */
-    ['name' => 'JW Marriott Phuket Resort & Spa', 'area' => 'thalang', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort on Mai Khao Beach.'],
     ['name' => "Marriott's Mai Khao Resort - Phuket", 'area' => 'thalang', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront villa resort on Mai Khao Beach.'],
     ['name' => 'Anantara Mai Khao Phuket Villas', 'area' => 'thalang', 'stars' => 5, 'type' => 'resort', 'note' => 'Luxury pool villas on Mai Khao Beach.'],
     ['name' => 'Renaissance Phuket Resort & Spa', 'area' => 'thalang', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort on Mai Khao Beach.'],
     ['name' => 'SALA Phuket Mai Khao Beach Resort', 'area' => 'thalang', 'stars' => 5, 'type' => 'resort', 'note' => 'Boutique beachfront resort on Mai Khao Beach.'],
     ['name' => 'Holiday Inn Resort Phuket Mai Khao Beach Resort', 'area' => 'thalang', 'stars' => 4, 'type' => 'resort', 'note' => 'Family resort on Mai Khao Beach.'],
-    ['name' => 'The Slate, Phuket', 'area' => 'thalang', 'stars' => 5, 'type' => 'resort', 'note' => 'Design resort near Nai Yang Beach.'],
     ['name' => 'D Varee Mai Khao Beach Phuket Resort', 'area' => 'thalang', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachfront resort on Mai Khao Beach.'],
     ['name' => 'Splash Beach Resort, Mai Khao', 'area' => 'thalang', 'stars' => 4, 'type' => 'resort', 'note' => 'Family resort near Mai Khao with a water park.'],
     ['name' => 'Maikhao Palm Beach Resort', 'area' => 'thalang', 'stars' => 4, 'type' => 'resort', 'note' => 'Beachside resort on Mai Khao Beach.'],
@@ -176,8 +171,6 @@ return [
     ['name' => 'Boat Lagoon Resort', 'area' => 'kathu', 'stars' => 4, 'type' => 'resort', 'note' => 'Marina resort in Koh Kaew.'],
     ['name' => 'NH Boat Lagoon Phuket Resort', 'area' => 'kathu', 'stars' => 4, 'type' => 'hotel', 'note' => 'Marina-side hotel in Koh Kaew.'],
     ['name' => 'Amatara Welleisure Resort', 'area' => 'wichit', 'stars' => 5, 'type' => 'resort', 'note' => 'Wellness resort at Cape Panwa.'],
-    ['name' => 'Pullman Phuket Panwa Beach Resort', 'area' => 'wichit', 'stars' => 5, 'type' => 'resort', 'note' => 'Beachfront resort at Cape Panwa.'],
-    ['name' => 'Cape Panwa Hotel', 'area' => 'wichit', 'stars' => 4, 'type' => 'resort', 'note' => 'Classic beachfront hotel at Cape Panwa.'],
     ['name' => 'Kantary Bay Hotel Phuket', 'area' => 'wichit', 'stars' => 4, 'type' => 'hotel', 'note' => 'Bay-view hotel at Cape Panwa.'],
     ['name' => 'Bandara Villas Phuket', 'area' => 'wichit', 'stars' => 4, 'type' => 'resort', 'note' => 'Pool villas at Cape Panwa.'],
     ['name' => 'The Mangrove Panwa Phuket Resort', 'area' => 'wichit', 'stars' => 4, 'type' => 'resort', 'note' => 'Mangrove-side resort at Cape Panwa.'],
@@ -188,7 +181,6 @@ return [
     /* ------------------------------------------------------------------
      | Rawai, Nai Harn and Chalong
      | ------------------------------------------------------------------ */
-    ['name' => 'The Vijitt Resort Phuket', 'area' => 'rawai', 'stars' => 5, 'type' => 'resort', 'note' => 'Private pool villas facing Chalong Bay in Rawai.'],
     ['name' => 'Serenity Resort & Residences Phuket', 'area' => 'rawai', 'stars' => 4, 'type' => 'resort', 'note' => 'Waterfront resort in Rawai.'],
     ['name' => 'Rawai Palm Beach Resort', 'area' => 'rawai', 'stars' => 4, 'type' => 'resort', 'note' => 'Resort a short walk from Rawai Beach.'],
     ['name' => 'Navatara Phuket Resort', 'area' => 'rawai', 'stars' => 4, 'type' => 'resort', 'note' => 'Boutique resort in Rawai.'],

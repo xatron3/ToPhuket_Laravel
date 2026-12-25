@@ -267,33 +267,95 @@
         @apply text-[15px] text-slate-600;
     }
 
-    /* Leaflet maps rendered by the x-map component */
+    /* MapLibre maps rendered by the x-map component.
+       MapLibre's stylesheet is bundled with the lazily loaded map chunk, so its
+       rules are unlayered and beat Tailwind's `components` layer. Rules that
+       override MapLibre defaults therefore use the important modifier. */
     .tophuket-map {
-        @apply z-0 font-sans;
+        @apply z-0 bg-brand-50! font-sans!;
     }
 
-    .tophuket-map .leaflet-popup-content-wrapper {
-        @apply rounded-2xl shadow-lift;
+    .tophuket-map .maplibregl-popup-content {
+        @apply overflow-hidden rounded-2xl! border border-slate-200/80 bg-white p-0! shadow-lift!;
     }
 
-    .tophuket-map .leaflet-popup-content {
-        @apply m-0 p-4;
+    .tophuket-map .maplibregl-popup-tip {
+        @apply drop-shadow-[0_3px_3px_rgb(4_56_74/0.12)];
     }
 
-    .tophuket-map .leaflet-popup-tip {
-        @apply shadow-card;
+    .tophuket-map .maplibregl-popup-close-button {
+        @apply top-2! right-2! flex! h-7! w-7! items-center! justify-center! rounded-full! bg-white/95! font-sans! text-base! leading-none! text-brand-900! shadow-card! transition hover:bg-white! hover:text-brand-900!;
     }
 
-    .tophuket-map .leaflet-control-zoom a {
-        @apply border-slate-200 font-card text-brand-900;
+    /* MapLibre's own gesture overlay is replaced by the .tophuket-map-hint pill */
+    .tophuket-map .maplibregl-cooperative-gesture-screen {
+        @apply hidden!;
     }
 
-    .tophuket-map .leaflet-control-attribution {
-        @apply rounded-tl-lg bg-white/85 font-ui text-[10px] text-slate-500;
+    /* Zoom control (MapLibre NavigationControl) */
+    .tophuket-map .maplibregl-ctrl-group {
+        @apply overflow-hidden! rounded-xl! border border-slate-200 bg-white/95! shadow-card!;
+    }
+
+    .tophuket-map .maplibregl-ctrl-group:not(:empty) {
+        @apply shadow-card!;
+    }
+
+    .tophuket-map .maplibregl-ctrl-group button {
+        @apply h-9! w-9! bg-transparent! transition hover:bg-brand-50!;
+    }
+
+    .tophuket-map .maplibregl-ctrl-group button + button {
+        @apply border-t! border-slate-100!;
+    }
+
+    .tophuket-map .maplibregl-ctrl-group button:focus-visible {
+        @apply shadow-none! outline-2! outline-brand-600!;
+    }
+
+    /* Compact attribution: credit pill that expands into the full provider list */
+    .tophuket-map-attribution {
+        @apply flex flex-col items-end gap-2;
+    }
+
+    .tophuket-map-attribution-toggle {
+        @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/95 px-2.5 py-1 font-ui text-[10px] font-medium text-slate-500 shadow-card backdrop-blur transition hover:text-brand-700;
+    }
+
+    .tophuket-map-attribution-panel {
+        @apply max-w-xs rounded-xl border border-slate-200/80 bg-white/95 p-3 font-sans text-[11px] leading-snug text-slate-600 shadow-lift backdrop-blur;
+    }
+
+    .tophuket-map-attribution-panel a {
+        @apply text-brand-600 underline;
+    }
+
+    /* Base map switch (Map / Satellite) */
+    .tophuket-map-switch {
+        @apply flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/95 p-1 shadow-card backdrop-blur;
+    }
+
+    .tophuket-map-switch-button {
+        @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-2.5 py-1.5 font-ui text-[11px] font-semibold text-brand-800 transition hover:bg-brand-50;
+    }
+
+    .tophuket-map-switch-button.is-active {
+        @apply bg-accent text-white hover:bg-accent-dark;
+    }
+
+    /* Gesture hint shown when the visitor scrolls or taps the map */
+    .tophuket-map-hint {
+        @apply pointer-events-none absolute inset-x-4 bottom-4 z-[1000] mx-auto flex w-fit items-center gap-2 rounded-full bg-brand-900/90 px-4 py-2 font-ui text-xs font-semibold text-white opacity-0 shadow-lift backdrop-blur transition duration-200;
+        transform: translateY(0.5rem);
+    }
+
+    .tophuket-map-hint.is-visible {
+        @apply opacity-100;
+        transform: translateY(0);
     }
 
     .tophuket-map-marker {
-        @apply border-0 bg-transparent;
+        @apply cursor-pointer border-0 bg-transparent outline-none;
     }
 
     .tophuket-map-pin {
@@ -302,7 +364,7 @@
 
     .tophuket-map-marker:hover .tophuket-map-pin,
     .tophuket-map-marker:focus-visible .tophuket-map-pin {
-        @apply scale-110;
+        @apply scale-110 ring-2 ring-brand-600 ring-offset-2;
     }
 
     .tophuket-map-pin--beach {
@@ -329,28 +391,69 @@
         @apply bg-sky-600;
     }
 
+    /* Location card shown when a map pin is clicked */
     .tophuket-map-popup {
-        @apply min-w-44 max-w-56 font-sans;
+        @apply w-full font-sans;
+    }
+
+    .tophuket-map-popup-media {
+        @apply aspect-[16/9] w-full overflow-hidden bg-brand-50;
+    }
+
+    .tophuket-map-popup-media img {
+        @apply h-full w-full object-cover;
+    }
+
+    .tophuket-map-popup-body {
+        @apply p-4;
     }
 
     .tophuket-map-popup-type {
-        @apply font-ui text-[10px] font-semibold uppercase tracking-wider text-brand-600;
+        @apply inline-flex items-center rounded-full px-2.5 py-1 font-ui text-[10px] font-semibold uppercase tracking-wider;
+    }
+
+    .tophuket-map-popup-type--beach {
+        @apply bg-brand-500/10 text-brand-700;
+    }
+
+    .tophuket-map-popup-type--hotel {
+        @apply bg-brand-900/10 text-brand-900;
+    }
+
+    .tophuket-map-popup-type--restaurant {
+        @apply bg-accent/10 text-accent-dark;
+    }
+
+    .tophuket-map-popup-type--activity {
+        @apply bg-emerald-600/10 text-emerald-700;
+    }
+
+    .tophuket-map-popup-type--club {
+        @apply bg-purple-600/10 text-purple-700;
+    }
+
+    .tophuket-map-popup-type--city {
+        @apply bg-sky-600/10 text-sky-700;
+    }
+
+    .tophuket-map-popup-type--place {
+        @apply bg-brand-50 text-brand-700;
     }
 
     .tophuket-map-popup-title {
-        @apply mt-0.5 font-card text-sm font-semibold leading-snug text-brand-900;
+        @apply mt-2 font-card text-[15px] font-semibold leading-snug text-brand-900;
     }
 
     .tophuket-map-popup-summary {
-        @apply mt-1 text-[13px] leading-snug text-slate-600;
+        @apply mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-600;
     }
 
     .tophuket-map-popup-link {
-        @apply mt-2 inline-flex items-center gap-1 font-ui text-xs font-semibold text-accent no-underline hover:text-accent-dark hover:underline;
+        @apply mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 font-card text-xs font-semibold text-white! no-underline! transition hover:bg-accent-dark hover:text-white!;
     }
 
     .tophuket-map-popup-link i {
-        @apply text-[9px];
+        @apply text-[10px];
     }
 
     /* Table of contents nav used inside stored articles */

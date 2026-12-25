@@ -10,6 +10,10 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    build: {
+        // MapLibre GL is code-split and only loaded on pages that render a map.
+        chunkSizeWarningLimit: 1200,
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

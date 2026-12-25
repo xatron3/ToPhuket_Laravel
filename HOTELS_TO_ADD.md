@@ -61,7 +61,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 ## Karon
 
 - [x] **50. Avista Grande Phuket Karon** — ★★★★ · Resort — Hillside resort with sea views above Karon Beach. (added)
-- [ ] **51. Centara Grand Beach Resort Phuket** — ★★★★★ · Resort — Beachfront resort at the north end of Karon Beach.
+- [x] **51. Centara Grand Beach Resort Phuket** — ★★★★★ · Resort — Beachfront resort at the north end of Karon Beach. (added)
 - [ ] **52. Hilton Phuket Arcadia Resort & Spa** — ★★★★★ · Resort — Large beachfront resort with extensive gardens and pools.
 - [ ] **53. Horizon Karon Beach Resort & Spa** — ★★★★ · Resort — Resort directly across the road from Karon Beach.
 - [ ] **54. Le Meridien Phuket Beach Resort** — ★★★★★ · Resort — Private beach cove between Karon and Patong.
@@ -107,7 +107,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Kamala
 
-- [ ] **91. InterContinental Phuket Resort** — ★★★★★ · Resort — Luxury beachfront resort in Kamala.
+- [x] **91. InterContinental Phuket Resort** — ★★★★★ · Resort — Luxury beachfront resort in Kamala. (added)
 - [ ] **92. Hyatt Regency Phuket Resort** — ★★★★★ · Resort — Hillside resort overlooking Kamala Bay.
 - [ ] **93. Sunwing Kamala Beach** — ★★★★ · Resort — Family resort on Kamala Beach.
 - [ ] **94. Novotel Phuket Kamala Beach** — ★★★★ · Resort — Beachfront resort in Kamala.
@@ -131,7 +131,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Bang Tao, Layan & Cherngtalay
 
-- [ ] **109. Dusit Thani Laguna Phuket** — ★★★★★ · Resort — Beachfront resort in the Laguna Bang Tao complex.
+- [x] **109. Dusit Thani Laguna Phuket** — ★★★★★ · Resort — Beachfront resort in the Laguna Bang Tao complex. (added)
 - [ ] **110. Angsana Laguna Phuket** — ★★★★★ · Resort — Beachfront resort in Laguna Bang Tao.
 - [ ] **111. SAii Laguna Phuket** — ★★★★★ · Resort — Beachfront resort in Laguna Bang Tao.
 - [x] **112. Banyan Tree Phuket** — ★★★★★ · Resort — Luxury private pool villas in Laguna Bang Tao. (added)
@@ -149,13 +149,13 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Mai Khao, Nai Yang, Airport & Thalang
 
-- [ ] **124. JW Marriott Phuket Resort & Spa** — ★★★★★ · Resort — Beachfront resort on Mai Khao Beach.
+- [x] **124. JW Marriott Phuket Resort & Spa** — ★★★★★ · Resort — Beachfront resort on Mai Khao Beach. (added)
 - [ ] **125. Marriott's Mai Khao Resort - Phuket** — ★★★★★ · Resort — Beachfront villa resort on Mai Khao Beach.
 - [ ] **126. Anantara Mai Khao Phuket Villas** — ★★★★★ · Resort — Luxury pool villas on Mai Khao Beach.
 - [ ] **127. Renaissance Phuket Resort & Spa** — ★★★★★ · Resort — Beachfront resort on Mai Khao Beach.
 - [ ] **128. SALA Phuket Mai Khao Beach Resort** — ★★★★★ · Resort — Boutique beachfront resort on Mai Khao Beach.
 - [ ] **129. Holiday Inn Resort Phuket Mai Khao Beach Resort** — ★★★★ · Resort — Family resort on Mai Khao Beach.
-- [ ] **130. The Slate, Phuket** — ★★★★★ · Resort — Design resort near Nai Yang Beach.
+- [x] **130. The Slate, Phuket** — ★★★★★ · Resort — Design resort near Nai Yang Beach. (added)
 - [ ] **131. D Varee Mai Khao Beach Phuket Resort** — ★★★★ · Resort — Beachfront resort on Mai Khao Beach.
 - [ ] **132. Splash Beach Resort, Mai Khao** — ★★★★ · Resort — Family resort near Mai Khao with a water park.
 - [ ] **133. Maikhao Palm Beach Resort** — ★★★★ · Resort — Beachside resort on Mai Khao Beach.
@@ -208,8 +208,8 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 - [x] **169. Sri Panwa Phuket** — ★★★★★ · Resort — Luxury private pool villas at Cape Panwa. (added)
 - [ ] **170. Amatara Welleisure Resort** — ★★★★★ · Resort — Wellness resort at Cape Panwa.
-- [ ] **171. Pullman Phuket Panwa Beach Resort** — ★★★★★ · Resort — Beachfront resort at Cape Panwa.
-- [ ] **172. Cape Panwa Hotel** — ★★★★ · Resort — Classic beachfront hotel at Cape Panwa.
+- [x] **171. Pullman Phuket Panwa Beach Resort** — ★★★★★ · Resort — Beachfront resort at Cape Panwa. (added)
+- [x] **172. Cape Panwa Hotel** — ★★★★★ · Resort — Classic beachfront hotel at Cape Panwa. (added)
 - [ ] **173. Kantary Bay Hotel Phuket** — ★★★★ · Hotel — Bay-view hotel at Cape Panwa.
 - [ ] **174. Bandara Villas Phuket** — ★★★★ · Resort — Pool villas at Cape Panwa.
 - [ ] **175. The Mangrove Panwa Phuket Resort** — ★★★★ · Resort — Mangrove-side resort at Cape Panwa.
@@ -219,7 +219,7 @@ Star ratings, property types and areas are starting hints for the editor - ChatG
 
 ## Rawai
 
-- [ ] **179. The Vijitt Resort Phuket** — ★★★★★ · Resort — Private pool villas facing Chalong Bay in Rawai.
+- [x] **179. The Vijitt Resort Phuket** — ★★★★★ · Resort — Private pool villas facing Chalong Bay in Rawai. (added)
 - [ ] **180. Serenity Resort & Residences Phuket** — ★★★★ · Resort — Waterfront resort in Rawai.
 - [ ] **181. Rawai Palm Beach Resort** — ★★★★ · Resort — Resort a short walk from Rawai Beach.
 - [ ] **182. Navatara Phuket Resort** — ★★★★ · Resort — Boutique resort in Rawai.
